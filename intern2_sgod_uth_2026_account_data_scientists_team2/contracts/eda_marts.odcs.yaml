@@ -1,0 +1,242 @@
+# Serving tables built from validated EDA results and pipeline manifests.
+# Dashboards and BI tools read only these tables; they never recompute measurements.
+apiVersion: v3.2.0
+kind: DataContract
+id: account_security.eda_marts
+name: eda_marts
+version: 0.1.0
+description:
+  purpose: >-
+    Công bố kết quả EDA đã validate và lineage của pipeline thành bảng dạng dài, dùng chung
+    cho dashboard, BI và database mà không phụ thuộc nguồn dữ liệu cụ thể.
+  usage: >-
+    Mỗi lần publish ghi một phiên bản bất biến; con trỏ current trỏ tới phiên bản mới nhất.
+    Mọi giá trị trùng với file results tương ứng; bảng có cột bất kỳ được lưu theo ô
+    (source, stage, item, table, row, column).
+  limitations: >-
+    Chỉ chứa số liệu tổng hợp. Không có bản ghi sự kiện, định danh, nhãn theo bản ghi hay
+    số dương của holdout. Chỉ kết quả completed ở chế độ full được công bố.
+customProperties:
+- property: qualitySqlDialect
+  value: duckdb
+schema:
+- id: eda_run_obj
+  name: eda_run
+  logicalType: object
+  dataGranularityDescription: Một lần chạy EDA hoàn tất của một nguồn và một stage.
+  properties:
+  - {name: source_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+  - name: stage
+    logicalType: string
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 2
+    enum: [{value: A}, {value: B}, {value: C}]
+  - {name: run_id, logicalType: string, required: true}
+  - {name: results_schema_version, logicalType: string, required: true}
+  - {name: started_at, logicalType: timestamp, required: true}
+  - {name: finished_at, logicalType: timestamp, required: true}
+  - {name: git_commit, logicalType: string, required: false}
+  - {name: git_dirty, logicalType: boolean, required: false}
+  - {name: population, logicalType: string, required: true}
+  - {name: snapshot_id, logicalType: string, required: false, description: Snapshot ingest mà stage B/C đọc.}
+  - {name: results_path, logicalType: string, required: true, description: Đường dẫn tương đối theo thư mục project.}
+  - name: results_sha256
+    logicalType: string
+    required: true
+    logicalTypeOptions: {pattern: '^[0-9a-f]{64}$'}
+  quality:
+  - {id: q_unique_eda_run, type: library, metric: duplicateValues, arguments: {properties: [source_id, stage]}, mustBe: 0, severity: error, dimension: uniqueness}
+- id: eda_item_obj
+  name: eda_item
+  logicalType: object
+  dataGranularityDescription: Một mục của template EDA trong một lần chạy.
+  properties:
+  - {name: source_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+  - {name: stage, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 2}
+  - {name: item_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 3}
+  - {name: item_order, logicalType: integer, required: true, description: Thứ tự trong template.}
+  - {name: title, logicalType: string, required: true}
+  - name: status
+    logicalType: string
+    required: true
+    enum: [{value: pass}, {value: deviation}, {value: measured}, {value: not_applicable}, {value: not_measured}]
+  - {name: reason, logicalType: string, required: false}
+  quality:
+  - {id: q_unique_eda_item, type: library, metric: duplicateValues, arguments: {properties: [source_id, stage, item_id]}, mustBe: 0, severity: error, dimension: uniqueness}
+  - id: q_item_has_run
+    type: sql
+    query: SELECT COUNT(*) FROM {object} i WHERE NOT EXISTS (SELECT 1 FROM eda_run r WHERE r.source_id = i.source_id AND r.stage = i.stage)
+    mustBe: 0
+    severity: error
+    dimension: consistency
+  - id: q_item_reason
+    type: sql
+    query: SELECT COUNT(*) FROM {object} WHERE status NOT IN ('pass', 'measured') AND (reason IS NULL OR reason = '')
+    mustBe: 0
+    severity: error
+    dimension: completeness
+    description: Trạng thái khác đạt/đã đo phải có lý do.
+- id: eda_table_obj
+  name: eda_table
+  logicalType: object
+  dataGranularityDescription: Một bảng kết quả của một mục.
+  properties:
+  - {name: source_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+  - {name: stage, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 2}
+  - {name: item_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 3}
+  - {name: table_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 4}
+  - {name: table_order, logicalType: integer, required: true}
+  - {name: title, logicalType: string, required: true}
+  - {name: population, logicalType: string, required: false}
+  - {name: filter, logicalType: string, required: false}
+  - {name: row_count, logicalType: integer, required: true, logicalTypeOptions: {minimum: 0}}
+  quality:
+  - {id: q_unique_eda_table, type: library, metric: duplicateValues, arguments: {properties: [source_id, stage, item_id, table_id]}, mustBe: 0, severity: error, dimension: uniqueness}
+  - id: q_table_has_item
+    type: sql
+    query: SELECT COUNT(*) FROM {object} t WHERE NOT EXISTS (SELECT 1 FROM eda_item i WHERE i.source_id = t.source_id AND i.stage = t.stage AND i.item_id = t.item_id)
+    mustBe: 0
+    severity: error
+    dimension: consistency
+- id: eda_column_obj
+  name: eda_column
+  logicalType: object
+  dataGranularityDescription: Một cột của một bảng kết quả, với đơn vị và mẫu số đã khai báo.
+  properties:
+  - {name: source_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+  - {name: stage, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 2}
+  - {name: item_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 3}
+  - {name: table_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 4}
+  - {name: column_key, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 5}
+  - {name: column_order, logicalType: integer, required: true}
+  - {name: label, logicalType: string, required: true}
+  - name: value_type
+    logicalType: string
+    required: true
+    enum: [{value: string}, {value: integer}, {value: number}, {value: boolean}]
+  - {name: unit, logicalType: string, required: false}
+  - {name: denominator_key, logicalType: string, required: false}
+  - {name: numerator_key, logicalType: string, required: false}
+  - {name: formula, logicalType: string, required: false}
+  quality:
+  - {id: q_unique_eda_column, type: library, metric: duplicateValues, arguments: {properties: [source_id, stage, item_id, table_id, column_key]}, mustBe: 0, severity: error, dimension: uniqueness}
+- id: eda_value_obj
+  name: eda_value
+  logicalType: object
+  dataGranularityDescription: Một ô của một bảng kết quả; tối đa một cột giá trị khác null.
+  properties:
+  - {name: source_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+  - {name: stage, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 2}
+  - {name: item_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 3}
+  - {name: table_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 4}
+  - {name: row_index, logicalType: integer, required: true, primaryKey: true, primaryKeyPosition: 5, logicalTypeOptions: {minimum: 0}}
+  - {name: column_key, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 6}
+  - {name: value_integer, logicalType: integer, required: false}
+  - {name: value_number, logicalType: number, required: false}
+  - {name: value_text, logicalType: string, required: false}
+  - {name: value_boolean, logicalType: boolean, required: false}
+  quality:
+  - {id: q_unique_eda_value, type: library, metric: duplicateValues, arguments: {properties: [source_id, stage, item_id, table_id, row_index, column_key]}, mustBe: 0, severity: error, dimension: uniqueness}
+  - id: q_single_value
+    type: sql
+    query: SELECT COUNT(*) FROM {object} WHERE (value_integer IS NOT NULL)::INT + (value_number IS NOT NULL)::INT + (value_text IS NOT NULL)::INT + (value_boolean IS NOT NULL)::INT > 1
+    mustBe: 0
+    severity: error
+    dimension: conformity
+  - id: q_value_has_table
+    type: sql
+    query: SELECT COUNT(*) FROM {object} v WHERE NOT EXISTS (SELECT 1 FROM eda_table t WHERE t.source_id = v.source_id AND t.stage = v.stage AND t.item_id = v.item_id AND t.table_id = v.table_id)
+    mustBe: 0
+    severity: error
+    dimension: consistency
+- id: eda_figure_obj
+  name: eda_figure
+  logicalType: object
+  dataGranularityDescription: Một hình do notebook sinh, kèm role chuẩn và phạm vi.
+  properties:
+  - {name: source_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+  - {name: stage, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 2}
+  - {name: artifact_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 3}
+  - {name: role, logicalType: string, required: true}
+  - {name: path, logicalType: string, required: true, description: Đường dẫn PNG tương đối theo thư mục project.}
+  - {name: sha256, logicalType: string, required: true, logicalTypeOptions: {pattern: '^[0-9a-f]{64}$'}}
+  - {name: population, logicalType: string, required: false}
+  - {name: filter, logicalType: string, required: false}
+  quality:
+  - {id: q_unique_eda_figure, type: library, metric: duplicateValues, arguments: {properties: [source_id, stage, artifact_id]}, mustBe: 0, severity: error, dimension: uniqueness}
+- id: eda_figure_link_obj
+  name: eda_figure_link
+  logicalType: object
+  dataGranularityDescription: Mục và bảng số liệu mà một hình biểu diễn.
+  properties:
+  - {name: source_id, logicalType: string, required: true}
+  - {name: stage, logicalType: string, required: true}
+  - {name: artifact_id, logicalType: string, required: true}
+  - {name: item_id, logicalType: string, required: true}
+  - {name: table_id, logicalType: string, required: false, description: Null khi hình chỉ gắn với mục.}
+  quality:
+  - {id: q_unique_eda_figure_link, type: library, metric: duplicateValues, arguments: {properties: [source_id, stage, artifact_id, item_id, table_id]}, mustBe: 0, severity: error, dimension: uniqueness}
+  - id: q_link_has_figure
+    type: sql
+    query: SELECT COUNT(*) FROM {object} l WHERE NOT EXISTS (SELECT 1 FROM eda_figure f WHERE f.source_id = l.source_id AND f.stage = l.stage AND f.artifact_id = l.artifact_id)
+    mustBe: 0
+    severity: error
+    dimension: consistency
+- id: eda_flag_obj
+  name: eda_flag
+  logicalType: object
+  dataGranularityDescription: Một vấn đề dữ liệu được notebook ghi nhận, không phải kết luận tấn công.
+  properties:
+  - {name: source_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+  - {name: stage, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 2}
+  - {name: flag_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 3}
+  - {name: item_id, logicalType: string, required: true}
+  - {name: problem, logicalType: string, required: true}
+  - {name: count, logicalType: integer, required: false}
+  - {name: denominator, logicalType: integer, required: false}
+  - {name: unit, logicalType: string, required: false}
+  - {name: reason, logicalType: string, required: false}
+  quality:
+  - {id: q_unique_eda_flag, type: library, metric: duplicateValues, arguments: {properties: [source_id, stage, flag_id]}, mustBe: 0, severity: error, dimension: uniqueness}
+- id: pipeline_run_obj
+  name: pipeline_run
+  logicalType: object
+  dataGranularityDescription: Một job của pipeline mà kết quả EDA đã dùng, theo chuỗi lineage đã ghim.
+  properties:
+  - {name: source_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 1}
+  - name: job
+    logicalType: string
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 2
+    enum: [{value: ingest}, {value: curated}, {value: preregistration}]
+  - {name: run_id, logicalType: string, required: true}
+  - {name: finished_at, logicalType: timestamp, required: false}
+  - {name: parent_run_id, logicalType: string, required: false}
+  - {name: manifest_sha256, logicalType: string, required: true, logicalTypeOptions: {pattern: '^[0-9a-f]{64}$'}}
+  quality:
+  - {id: q_unique_pipeline_run, type: library, metric: duplicateValues, arguments: {properties: [source_id, job]}, mustBe: 0, severity: error, dimension: uniqueness}
+- id: pipeline_count_obj
+  name: pipeline_count
+  logicalType: object
+  dataGranularityDescription: Một số đếm của một job; partition null nghĩa là toàn nguồn.
+  properties:
+  - {name: source_id, logicalType: string, required: true}
+  - {name: run_id, logicalType: string, required: true}
+  - {name: metric, logicalType: string, required: true}
+  - name: partition
+    logicalType: string
+    required: false
+    enum: [{value: development}, {value: holdout}]
+  - {name: value, logicalType: integer, required: true, logicalTypeOptions: {minimum: 0}}
+  - {name: unit, logicalType: string, required: true}
+  quality:
+  - {id: q_unique_pipeline_count, type: library, metric: duplicateValues, arguments: {properties: [source_id, run_id, metric, partition]}, mustBe: 0, severity: error, dimension: uniqueness}
+  - id: q_no_holdout_label_count
+    type: sql
+    query: SELECT COUNT(*) FROM {object} WHERE partition = 'holdout' AND metric LIKE '%positive%'
+    mustBe: 0
+    severity: error
+    dimension: conformity
+    description: Không công bố số dương theo nhãn của holdout.

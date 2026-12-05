@@ -1,0 +1,204 @@
+# Label registry: the meaning of each source label, not individual label records.
+# Records follow record_contract; each record's label_value must be a key of `values`.
+# `values` holds normalized registry tokens for only the label values the source
+# actually produces; source mappings translate source tokens (for example `True`) to
+# them. `absence_meaning` states what the lack of a record means; it is never emitted
+# as a value.
+# Dataset provenance (URL, DOI, license, release) lives in data/sources/<source_id>.yaml.
+# "documented" means described by a source, not independently verified.
+# Source annotations do not automatically become confirmed case verdicts.
+record_contract: dataset_labels.odcs.yaml
+record_contract_version: 0.2.0
+registry_version: 0.4.0
+usage:
+  inference_features: prohibited
+  case_labels_auto_mapping: prohibited
+  case_labels_mapping_note: >-
+    Source annotations must not be promoted automatically to case verdicts.
+    An independent case-labeling process must define its evidence, incident
+    identity where applicable, and label availability before such a mapping
+    can be enabled.
+sources:
+  rba:
+    labeling_status: documented
+    labels:
+      - label_id: rba.account_takeover
+        source_field: "Is Account Takeover"
+        kind: security_outcome
+        target_type: event
+        required_contexts: {}
+        absence_meaning: Every login row carries a value; a missing value is not treated as 'false'.
+        values:
+          'true':
+            meaning: Login attempt identified as ATO by the source's incident-response team, as reported
+              by the publisher.
+            verification_statuses:
+            - source_reported
+          'false':
+            meaning: Login attempt not labeled as ATO; it has not been independently verified as legitimate.
+            verification_statuses:
+            - unverified
+        provenance:
+          method: publisher_reported_incident_response
+        coverage:
+          positive: unknown
+          negative: unknown
+        available_at: unknown
+        limitations:
+          - "The public dataset is synthetic; label fidelity has not been independently verified."
+
+      - label_id: rba.attack_ip
+        source_field: "Is Attack IP"
+        kind: threat_indicator
+        target_type: event
+        required_contexts: {}
+        absence_meaning: Every login row carries a value; a missing value is not treated as 'false'.
+        values:
+          'true':
+            meaning: Login IP appears in a known-attacker dataset, according to the publisher.
+            verification_statuses:
+            - source_reported
+          'false':
+            meaning: No such match is indicated; this does not establish that the IP is safe.
+            verification_statuses:
+            - unverified
+        provenance:
+          method: publisher_reported_attack_ip_match
+        coverage:
+          positive: unknown
+          negative: unknown
+        available_at: unknown
+        limitations:
+          - "An attack-IP indicator is not a confirmed account-takeover outcome."
+          - "The indicator's availability at login time has not been established."
+
+  cert_r4.2:
+    labeling_status: documented
+    # The answer-key archive covers every CERT release; both labels read only this release's rows.
+    answer_key:
+      release_filter: "dataset == '4.2'"
+      interpretation: answers/readme.txt
+    labels:
+      - label_id: cert_r4.2.insider_scenario
+        source_field: null  # Derived from the answer key, not an event-log column.
+        kind: scenario_annotation
+        target_type: scenario
+        required_contexts:
+          account: 1
+        category_values:
+        - '1'
+        - '2'
+        - '3'
+        absence_meaning: A user with no listed r4.2 scenario is not verified as legitimate.
+        values:
+          'true':
+            meaning: The answer key lists an r4.2 insider-threat scenario instance for this user.
+            verification_statuses:
+            - synthetic_ground_truth
+        provenance:
+          method: publisher_synthetic_scenario_answer_key
+          artifact: answers/insiders.csv
+        source_record:
+          # Identifies one user-scenario instance, not a scenario category.
+          key_fields: [dataset, scenario, details, user]
+          interval_fields: [start, end]
+        coverage:
+          positive: unknown
+          negative: unknown
+        available_at: unknown
+        limitations:
+          - "Each insiders.csv row identifies a scenario instance, not every event by its user."
+          - "The start/end interval does not make all activity within it malicious."
+          - "Scenario timestamps do not establish when labels were available to a detector."
+          - "These are simulated scenarios, not independently verified real-world incidents."
+
+      - label_id: cert_r4.2.incident_observable
+        source_field: null  # Derived from incident detail files, not an event-log column.
+        kind: scenario_observable
+        target_type: event
+        required_contexts:
+          scenario: 1
+        category_values:
+        - '1'
+        - '2'
+        - '3'
+        absence_meaning: An event not matched to any detail-file row is not a benign verdict.
+        values:
+          'true':
+            meaning: An event appears among the incident observables in an r4.2 answer-key detail file;
+              its individual maliciousness is not established by membership alone.
+            verification_statuses:
+            - synthetic_ground_truth
+        provenance:
+          method: publisher_synthetic_incident_observables
+          artifact: "answers/r4.2-{scenario}/{details}"
+          format: headerless_variable_length_csv
+        derivation:
+          details_field: details
+          detail_event_type_column: 0
+          detail_event_id_column: 1
+          source_log_match: validated_exact_row
+          source_log_match_method: >-
+            Map the detail row's first column to the r4.2 log filename and
+            its second column to the log's id; compare the remaining detail
+            row with the complete source-log row.
+        coverage:
+          positive: unknown
+          negative: unknown
+        available_at: unknown
+        limitations:
+          - "The detail files contain incident observables, not individually confirmed malicious events."
+          - "A detail file can include events attributed to users other than the user named in insiders.csv."
+          - "Exact source-log matching verifies answer-key membership, not whether each event was individually malicious."
+          - "Do not label every event in a scenario interval as malicious or every unmatched event as benign."
+          - "Answer-key information is retrospective and cannot be assumed available at event time."
+
+  lanl_cyber1:
+    labeling_status: documented
+    labels:
+      - label_id: lanl_cyber1.redteam_compromise
+        source_field: null  # Derived from redteam.txt.gz, not an auth column.
+        kind: red_team_activity
+        target_type: event
+        required_contexts: {}
+        absence_meaning: >-
+          An authentication event not listed in redteam.txt is not verified as benign;
+          the file covers only part of the red team activity.
+        values:
+          'true':
+            meaning: The authentication event is listed in redteam.txt as a red team compromise
+              event, according to the publisher.
+            verification_statuses:
+            - source_reported
+        provenance:
+          method: publisher_red_team_event_list
+          artifact: redteam.txt.gz
+          format: headerless_csv_gzip
+        derivation:
+          source_log_match: validated_unique_auth_event
+          source_log_match_method: >-
+            Match each redteam row (time, user@domain, source computer, destination
+            computer) to auth events with the same time, source user, source computer
+            and destination computer. Rows with zero or several matching auth events are
+            reported as unmatched or ambiguous and are not labeled.
+          # Machine-readable form of the method above; resources are manifest resource names
+          # and `match` maps label columns to columns of the event mapping.
+          label_resource: redteam
+          event_resource: auth
+          reader: {format: csv, encoding: utf-8, delimiter: ',', quotechar: '"', header: false, compression: gzip}
+          columns: [time, user, source_computer, destination_computer]
+          match:
+            time: time
+            user: source_user
+            source_computer: source_computer
+            destination_computer: destination_computer
+          value: 'true'
+        coverage:
+          positive: partial
+          negative: unknown
+        available_at: unknown
+        limitations:
+          - "All labeled events belong to one red team campaign, so they are not independent incidents."
+          - "Only authentication events are labeled; proc, flows and dns carry no red team labels."
+          - "The publisher does not classify each event as lateral movement or another tactic."
+          - "Red team knowledge is retrospective and cannot be assumed available at event time."

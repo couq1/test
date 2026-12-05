@@ -1,0 +1,212 @@
+# Source annotations; the registry defines values and target types.
+apiVersion: v3.2.0
+kind: DataContract
+id: account_security.dataset_labels
+name: dataset_labels
+version: 0.2.0
+description:
+  purpose: Lưu annotation nguồn và các đối tượng liên quan, độc lập với event/feature.
+  usage: Mỗi annotation ghi trực tiếp một đối tượng được gán nhãn. Bảng links chỉ lưu quan hệ ngữ cảnh,
+    không truyền nhãn. Ý nghĩa và miền giá trị nằm trong label registry.
+  limitations: Schema không xác minh một sự cố. Không đưa annotation hoặc liên kết vào inference input.
+    Bản ghi thiếu nhãn không tự có kết luận âm.
+customProperties:
+- property: qualitySqlDialect
+  value: duckdb
+schema:
+- id: dataset_labels_obj
+  name: dataset_labels
+  logicalType: object
+  dataGranularityDescription: Một annotation của một nguồn, một giá trị, một đối tượng và một bằng chứng.
+  properties:
+  - name: source
+    logicalType: string
+    required: true
+    description: Namespace nguồn annotation đã đăng ký; có thể khác target_source.
+    primaryKey: true
+    primaryKeyPosition: 1
+  - name: label_record_id
+    logicalType: string
+    required: true
+    description: >-
+      ID ổn định của assertion và bằng chứng: 128 bit đầu (32 ký tự hex) của SHA-256 theo
+      contracts/README.md mục 4.4; không lấy từ detector.
+    logicalTypeOptions:
+      pattern: ^[0-9a-f]{32}$
+    primaryKey: true
+    primaryKeyPosition: 2
+  - name: schema_version
+    logicalType: string
+    required: true
+    description: Phiên bản cấu trúc bản ghi.
+    enum:
+    - value: 0.2.0
+  - name: source_release
+    logicalType: string
+    required: false
+    description: Release của dataset nhãn nếu có; artifact/snapshot cụ thể nằm trong manifest.
+  - name: mapping_version
+    logicalType: string
+    required: true
+    description: Phiên bản quy tắc trích annotation.
+  - name: label_id
+    logicalType: string
+    required: true
+    description: Mã định nghĩa trong label_registry.yaml.
+  - name: label_value
+    logicalType: string
+    required: true
+    description: Token chuỗi trong miền values của label registry, kể cả true/false. Không cast ngầm.
+  - name: verification_status
+    logicalType: string
+    required: true
+    description: Mức xác minh của annotation theo registry và evidence_ref; không phải kết luận benign/malicious.
+    enum:
+    - value: source_reported
+      description: Annotation do nguồn báo cáo; chưa phải xác minh độc lập.
+    - value: synthetic_ground_truth
+      description: Ground truth của kịch bản tổng hợp được kiểm soát; không chứng minh sự cố thực tế.
+    - value: unverified
+      description: Chưa có mức xác minh đủ để dùng làm kết luận độc lập; không mặc định benign.
+    - value: independently_verified
+      description: Annotation đã được kiểm chứng độc lập với bằng chứng trong evidence_ref; không tự tạo case verdict.
+  - name: target_source
+    logicalType: string
+    required: true
+    description: Nguồn của đối tượng được gán nhãn; có thể khác nguồn annotation khi liên kết đã xác minh.
+  - name: target_type
+    logicalType: string
+    required: true
+    description: Loại đối tượng; event dùng event_id, các entity khác dùng khóa đã bảo vệ.
+    enum:
+    - value: event
+    - value: account
+    - value: session
+    - value: scenario
+  - name: target_key
+    logicalType: string
+    required: true
+    description: Khóa của đối tượng trong namespace target_source, không chứa định danh cá nhân thô.
+    classification: restricted
+  - name: source_category
+    logicalType: string
+    required: false
+    description: Phân nhóm do nguồn nhãn khai báo, ví dụ loại kịch bản; miền giá trị nằm trong registry.
+  - name: source_start_time
+    logicalType: string
+    required: false
+    description: Đầu khoảng thời gian theo annotation nguồn nếu có; chưa khẳng định UTC hoặc thời điểm
+      nhãn khả dụng.
+  - name: source_end_time
+    logicalType: string
+    required: false
+    description: Cuối khoảng thời gian theo annotation nguồn nếu có; không tự mở rộng nhãn sang mọi event
+      trong khoảng.
+  - name: evidence_ref
+    logicalType: string
+    required: true
+    description: Tham chiếu ổn định không chứa định danh gốc tới bằng chứng được kiểm soát truy cập.
+    classification: restricted
+  - name: label_available_at
+    logicalType: timestamp
+    required: false
+    description: Thời điểm annotation khả dụng nếu có bằng chứng; không dùng thời điểm import.
+    logicalTypeOptions:
+      timezone: true
+  - name: availability_status
+    logicalType: string
+    required: true
+    description: Mức bằng chứng của label_available_at.
+    enum:
+    - value: native
+    - value: reconstructed
+    - value: unknown
+  - name: availability_method
+    logicalType: string
+    required: false
+    description: Phương pháp có version và provenance; bắt buộc khi reconstructed.
+  quality:
+  - id: q_unique_source_label
+    type: library
+    metric: duplicateValues
+    arguments:
+      properties:
+      - source
+      - label_record_id
+    mustBe: 0
+    severity: error
+    dimension: uniqueness
+  - id: q_label_availability
+    type: sql
+    query: SELECT COUNT(*) FROM {object} WHERE (label_available_at IS NULL AND availability_status <>
+      'unknown') OR (label_available_at IS NOT NULL AND availability_status = 'unknown') OR (availability_status
+      = 'reconstructed' AND (availability_method IS NULL OR availability_method = ''))
+    mustBe: 0
+    severity: error
+    dimension: consistency
+    description: Mốc khả dụng phải nhất quán với bằng chứng.
+- id: dataset_label_links_obj
+  name: dataset_label_links
+  logicalType: object
+  dataGranularityDescription: Một đối tượng ngữ cảnh của annotation; đối tượng này không nhận nhãn.
+  properties:
+  - name: source
+    logicalType: string
+    required: true
+    description: Nguồn annotation.
+    primaryKey: true
+    primaryKeyPosition: 1
+  - name: label_record_id
+    logicalType: string
+    required: true
+    description: Tham chiếu dataset_labels trong cùng source.
+    logicalTypeOptions:
+      pattern: ^[0-9a-f]{32}$
+    primaryKey: true
+    primaryKeyPosition: 2
+  - name: target_source
+    logicalType: string
+    required: true
+    description: Nguồn của đối tượng ngữ cảnh; liên kết xuyên nguồn cần được xác minh.
+    primaryKey: true
+    primaryKeyPosition: 3
+  - name: target_type
+    logicalType: string
+    required: true
+    description: Loại đối tượng; event dùng event_id, các entity khác dùng khóa đã bảo vệ.
+    enum:
+    - value: event
+    - value: account
+    - value: session
+    - value: scenario
+    primaryKey: true
+    primaryKeyPosition: 4
+  - name: target_key
+    logicalType: string
+    required: true
+    description: Khóa của đối tượng trong namespace target_source, không chứa định danh cá nhân thô.
+    classification: restricted
+    primaryKey: true
+    primaryKeyPosition: 5
+  quality:
+  - id: q_unique_label_link
+    type: library
+    metric: duplicateValues
+    arguments:
+      properties:
+      - source
+      - label_record_id
+      - target_source
+      - target_type
+      - target_key
+    mustBe: 0
+    severity: error
+    dimension: uniqueness
+  - id: q_link_has_annotation
+    type: sql
+    query: SELECT COUNT(*) FROM {object} k WHERE NOT EXISTS (SELECT 1 FROM dataset_labels l WHERE l.source
+      = k.source AND l.label_record_id = k.label_record_id)
+    mustBe: 0
+    severity: error
+    dimension: consistency
+    description: Không phát hành liên kết không có assertion.

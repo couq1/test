@@ -1,0 +1,79 @@
+schema_version: 1.0.0
+version: 0.1.0
+source_scope: [lanl_cyber1]
+resource_scope: auth
+selection_status: Candidates declared before profiling; no detector or label based selection
+grain: authentication_record
+history_scope: All earlier standardized auth records of the source account
+time_assumption: Relative source seconds; actual availability unknown
+availability_assumption: Source-time replay only; not evidence of online availability
+ordering: [parsed source_event_time, physical source order within pinned manifest files]
+numeric_comparison:
+  absolute_tolerance: 1.0e-12
+  relative_tolerance: 1.0e-10
+features:
+  - id: prior_auth_record_count
+    operation: history_count
+    grain: authentication_record
+    warmup: 0
+    output_type: integer
+    description: Số bản ghi auth của tài khoản có thời gian nguồn nhỏ hơn bản ghi hiện tại.
+    basis: B1.3
+    cutoff: strictly_earlier_source_time
+    missing: null_with_explicit_status
+    required_fields: [account_key, source_event_time]
+  - id: failure_fraction_prev10
+    operation: ratio_previous
+    grain: authentication_record
+    input: outcome
+    window_events: 10
+    warmup: 10
+    known_values: [success, failure]
+    numerator_values: [failure]
+    output_type: number
+    description: Tỷ lệ kết quả thất bại trong 10 bản ghi auth trước; không phải tỷ lệ đăng nhập thất bại riêng.
+    basis: B1.1/B8
+    cutoff: strictly_earlier_source_time
+    missing: null_with_explicit_status
+    required_fields: [account_key, source_event_time, outcome]
+  - id: target_device_distinct_prev10
+    operation: distinct_previous
+    grain: authentication_record
+    input: target_device_key
+    window_events: 10
+    warmup: 10
+    output_type: integer
+    description: Số máy đích khác nhau trong 10 bản ghi auth trước của tài khoản.
+    basis: B2/B8
+    cutoff: strictly_earlier_source_time
+    missing: null_with_explicit_status
+    required_fields: [account_key, source_event_time, target_device_key]
+  - id: target_device_new_to_account
+    operation: new_value
+    grain: authentication_record
+    input: target_device_key
+    warmup: 10
+    output_type: integer
+    description: Máy đích hiện tại chưa từng có trong lịch sử auth trước thời điểm hiện tại.
+    basis: B2/B5.2
+    cutoff: strictly_earlier_source_time
+    missing: null_with_explicit_status
+    required_fields: [account_key, source_event_time, target_device_key]
+  - id: source_device_new_to_account
+    operation: new_value
+    grain: authentication_record
+    input: device_key
+    warmup: 10
+    output_type: integer
+    description: Máy nguồn hiện tại chưa từng có trong lịch sử auth trước thời điểm hiện tại.
+    basis: B2/B5.2
+    cutoff: strictly_earlier_source_time
+    missing: null_with_explicit_status
+    required_fields: [account_key, source_event_time, device_key]
+limitations:
+  - Ten-record windows and warmup are candidate definitions, not measured optimal thresholds.
+  - B2 additionally measures true relative-time windows of one and seven days.
+  - B5.2 reports empirical cold-start candidates; no threshold is silently changed after measurement.
+  - Tied source seconds are excluded from prior history even when file order is known.
+  - A source account is not necessarily a human; verified principal type is unavailable.
+  - No IP, geography, session identity, process, DNS or flow feature is manufactured.

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABSG EDA Dashboard</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1f; --muted: #5f6368; --line: #e3e3e0;
+  --accent: #0072B2; --code: #f0f0ed;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141517; --panel: #1d1f22; --text: #e8e8e6; --muted: #a0a4a8; --line: #2e3135;
+    --accent: #56B4E9; --code: #26292d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141517; --panel: #1d1f22; --text: #e8e8e6; --muted: #a0a4a8; --line: #2e3135;
+  --accent: #56B4E9; --code: #26292d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header, main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+header { border-bottom: 1px solid var(--line); }
+h1 { font-size: 22px; margin: 4px 0; }
+h2 { font-size: 19px; margin: 28px 0 8px; }
+h3 { font-size: 16px; margin: 20px 0 6px; }
+h4 { font-size: 14px; margin: 14px 0 4px; }
+.muted, .meta { color: var(--muted); }
+.meta { font-size: 12px; }
+code { background: var(--code); padding: 0 4px; border-radius: 3px; font-size: 12px; overflow-wrap: anywhere; }
+nav a { color: var(--accent); margin-right: 12px; text-decoration: none; }
+section.source { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 4px 16px 16px; margin: 16px 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.tile { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.tile .value { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; margin-right: 4px; }
+.question { font-style: italic; color: var(--muted); }
+details.item { border-top: 1px solid var(--line); padding: 6px 0; }
+details.item > summary { cursor: pointer; }
+.scroll { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { padding: 3px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; background: var(--panel); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+th .unit { display: block; font-weight: 400; color: var(--muted); }
+figure { margin: 10px 0; }
+figure img { max-width: 100%; height: auto; background: #fff; border-radius: 4px; }
+figcaption { font-size: 12px; color: var(--muted); }
+.notice { border-left: 3px solid var(--accent); padding: 6px 10px; background: var(--code); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ABSG — EDA Dashboard</h1>
+  <div class="meta">
+    Mart <code>{{ dashboard.mart_run_id }}</code> · contract eda_marts {{ dashboard.contract_version }}
+    · manifest sha256 <code>{{ dashboard.mart_manifest_sha256[:16] }}</code>
+    · công bố {{ dashboard.published_at }} · trang dựng {{ generated_at }}
+  </div>
+  <p class="muted">Mọi số liệu lấy nguyên từ kết quả notebook EDA đã validate. Dashboard không tự tính lại,
+    không đọc holdout, nhãn theo bản ghi hay định danh gốc.</p>
+  <nav>
+  {% for source in dashboard.sources %}
+    <a href="#{{ source.source_id }}">{{ source.source_id }}</a>
+  {% endfor %}
+  </nav>
+</header>
+<main>
+{% for source in dashboard.sources %}
+<section class="source" id="{{ source.source_id }}">
+  <h2>Nguồn {{ source.source_id }}</h2>
+
+  <h3>Tổng quan</h3>
+  <div class="tiles">
+  {% for stage in source.stages %}
+    <div class="tile">
+      <div class="meta">Stage {{ stage.panel.stage }} · {{ stage.panel.title }}</div>
+      <div class="value">{{ stage.items | length }} mục</div>
+      {% for status in stage.statuses %}
+      <span class="badge" style="background: {{ status.color }}">{{ status.label }} {{ status.count }}</span>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  {% for panel in source.missing_stages %}
+    <div class="tile">
+      <div class="meta">Stage {{ panel.stage }} · {{ panel.title }}</div>
+      <div class="value muted">Chưa công bố</div>
+      <span class="meta">Chưa có kết quả completed ở chế độ full.</span>
+    </div>
+  {% endfor %}
+  </div>
+
+  {% if source.lineage %}
+  <h3>Lineage và đối soát số đếm</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Job</th><th>Run</th><th>Chỉ số</th><th>Partition</th><th class="num">Giá trị</th><th>Đơn vị</th></tr></thead>
+    <tbody>
+    {% for count in source.lineage %}
+      <tr><td>{{ count.job }}</td><td><code>{{ count.run_id }}</code></td><td>{{ count.label }}</td>
+        <td>{{ count.partition or "toàn nguồn" }}</td><td class="num">{{ count.value }}</td><td>{{ count.unit }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="meta">Holdout chỉ hiện quy mô; số dương theo nhãn của holdout không được công bố.</p>
+  {% endif %}
+
+  {% if source.flags %}
+  <h3>Vấn đề dữ liệu được ghi nhận</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Stage</th><th>Mục</th><th>Vấn đề</th><th class="num">Số lượng</th><th class="num">Mẫu số</th><th>Đơn vị</th><th>Xử lý</th></tr></thead>
+    <tbody>
+    {% for flag in source.flags %}
+      <tr><td>{{ flag.stage }}</td><td>{{ flag.item_id }}</td><td>{{ flag.problem }}</td><td class="num">{{ flag.count }}</td>
+        <td class="num">{{ flag.denominator }}</td><td>{{ flag.unit or "" }}</td><td>{{ flag.reason or "" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+
+  {% for stage in source.stages %}
+  <h3 id="{{ source.source_id }}-{{ stage.panel.panel_id }}">{{ stage.panel.title }} (stage {{ stage.panel.stage }})</h3>
+  <p class="question">{{ stage.panel.question }}</p>
+  <p class="meta">Run <code>{{ stage.run_id }}</code> · hoàn tất {{ stage.finished_at }}
+    {% if stage.snapshot_id %} · snapshot <code>{{ stage.snapshot_id }}</code>{% endif %}<br>
+    Tổng thể: {{ stage.population }}</p>
+  {% for item in stage.items %}
+  <details class="item"{% if item.status.code == "deviation" %} open{% endif %}>
+    <summary><span class="badge" style="background: {{ item.status.color }}">{{ item.status.label }}</span>
+      <b>{{ item.item_id }}</b> {{ item.title }}</summary>
+    {% if item.reason %}<p class="notice">{{ item.reason }}</p>{% endif %}
+    {% for figure in item.figures %}
+    <figure>
+      <img src="{{ figure.image }}" alt="{{ item.item_id }} {{ figure.role }}" loading="lazy">
+      <figcaption>{{ figure.role }} · {{ figure.population or "" }}{% if figure.filter %} · lọc: <code>{{ figure.filter }}</code>{% endif %}
+        {% if figure.table_ids %} · số liệu: {{ figure.table_ids | join(", ") }}{% endif %}</figcaption>
+    </figure>
+    {% endfor %}
+    {% for table in item.tables %}
+    <h4>{{ table.title }} <span class="meta">({{ table.table_id }}, {{ table.rows | length }} dòng)</span></h4>
+    {% if table.population %}<div class="meta">Tổng thể: {{ table.population }}{% if table.filter %} · lọc: <code>{{ table.filter }}</code>{% endif %}</div>{% endif %}
+    <div class="scroll">
+    <table>
+      <thead><tr>
+      {% for column in table.columns %}
+        <th{% if column.numeric %} class="num"{% endif %}>{{ column.label }}{% if column.numeric and column.unit %}<span class="unit">{{ column.unit }}</span>{% endif %}</th>
+      {% endfor %}
+      </tr></thead>
+      <tbody>
+      {% for row in table.rows %}
+        <tr>{% for value in row %}<td{% if table.columns[loop.index0].numeric %} class="num"{% endif %}>{{ value }}</td>{% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endfor %}
+  </details>
+  {% endfor %}
+  {% endfor %}
+</section>
+{% endfor %}
+
+{% if dashboard.excluded %}
+<section class="source">
+  <h2>Kết quả chưa công bố</h2>
+  <ul>
+  {% for entry in dashboard.excluded %}
+    <li><code>{{ entry.path }}</code> — {{ entry.reason }}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+</main>
+</body>
+</html>

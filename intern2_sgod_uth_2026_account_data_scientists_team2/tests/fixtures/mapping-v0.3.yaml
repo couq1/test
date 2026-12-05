@@ -1,0 +1,57 @@
+# Synthetic example for the specification gate; not a dataset mapping.
+mapping_spec_version: 0.3.0
+mapping_id: fixture.auth
+mapping_version: 0.1.0
+source:
+  source_id: fixture_auth
+  schema_version: observed-v1
+  identity_namespace: fixture.dev.tenant-a
+  resource: authentication
+  reader: {format: csv, encoding: utf-8, delimiter: ',', quotechar: '"', header: true, compression: none}
+  columns: [record_id, occurred_at, actor, result]
+  null_values: ['']
+target:
+  contract: contracts/account_events.odcs.yaml
+  version: 0.6.1
+  object: account_events
+privacy_policy_version: 0.3.0
+identity: {strategy: source_key, key_fields: [record_id], scope_fields: []}
+time:
+  event_time:
+    input: occurred_at
+    formats: [iso8601]
+    timezone: source_offset
+    status: native
+    evidence: Synthetic fixture schema requires an explicit offset.
+constants: {event_class: authentication, action_type: login, stage: observed}
+rules:
+  - inputs: [record_id]
+    category: provenance
+    action: drop
+    outputs: []
+    reason: Consumed as event identity, not copied into research output.
+  - inputs: [occurred_at]
+    category: behavior_context
+    action: keep
+    outputs: [source_event_time]
+    transform: copy
+    on_missing: 'null'
+  - inputs: [actor]
+    category: account_identifier
+    action: pseudonymize
+    outputs: [account_key]
+    transform: identifier_hmac
+    options: {normalization: preserve_exact}
+    on_missing: 'null'
+  - inputs: [result]
+    category: behavior_context
+    action: derive
+    outputs: [outcome]
+    transform: enum_lookup
+    options:
+      cases:
+        ok: {outcome: success}
+        error: {outcome: failure}
+    on_missing: unknown
+labels: null
+limitations: [Synthetic fixture demonstrates declaration only, not runtime conversion.]

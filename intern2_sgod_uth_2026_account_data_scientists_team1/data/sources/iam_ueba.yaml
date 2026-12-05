@@ -1,0 +1,25 @@
+# Đề xuất nguồn phục vụ nghiên cứu; chưa phải đăng ký canonical/admitted của Team 2.
+# Team 1 không dùng trực tiếp file này để bypass mapping, privacy gate hoặc data contract.
+source_id: iam_ueba
+name: IAM-UEBA Dataset
+# Zenodo record không công bố số phiên bản; bản dữ liệu được cố định bằng DOI phiên bản và checksum.
+
+provenance:
+  dataset_url: https://zenodo.org/records/22871318
+  dataset_doi: "10.5281/zenodo.22871318"
+  concept_doi: "10.5281/zenodo.22871317"
+  license: CC-BY-4.0
+  license_notes: >-
+    Điều khoản phát hành cấm tái nhận dạng cá nhân, tài khoản, địa chỉ hoặc tổ chức
+    sau các token, và cấm liên kết với nguồn khác cho mục đích đó.
+  data_origin: public_observed
+
+resources:
+  - path: raw/iam_ueba/events.csv
+    role: source_log
+    format: csv
+    size_bytes: 227648807
+    md5: "c06ba9fedb7442c2d7bf755c0f0b501a" # khớp checksum trên Zenodo
+    sha256: "946d31b5398f9e48d217614c012e97205c3924def62cf93d82a69796c2162576"
+
+assessment: research/datasets/datasheets/iam_ueba.md

@@ -1,0 +1,127 @@
+# Quy tắc privacy dạng máy đọc, triển khai privacy_spec.md.
+# Pipeline và test đọc file này.
+# Không chứa khóa, secret hay dữ liệu thật.
+policy_version: "0.3.0"
+spec: privacy_spec.md
+
+# Hành động mà source mapping được phép khai báo cho mỗi trường nguồn.
+actions:
+  keep: Giữ giá trị đã chuẩn hóa trong event output.
+  derive: Thay bằng giá trị dẫn xuất theo quy tắc có test trong mapping.
+  pseudonymize: Thay bằng khóa HMAC theo mục pseudonymization.
+  drop: >-
+    Không đưa trường vào event output (standardized/ và các vùng sau). Không xóa
+    dữ liệu nguồn.
+
+# Mỗi trường nguồn trong mapping phải có một category; action phải nằm trong allowed_actions.
+field_categories:
+  authentication_secret:
+    description: Password, API key, token, session cookie, mã OTP/MFA, private key, authorization header.
+    allowed_actions: [drop]
+  account_identifier:
+    description: User ID, username, email dùng làm khóa tài khoản hoặc người nhận.
+    allowed_actions: [pseudonymize, drop]
+  session_identifier:
+    description: Session ID có trong nguồn; không phải token dùng để xác thực.
+    allowed_actions: [pseudonymize, drop]
+  request_identifier:
+    description: Request ID hoặc correlation ID.
+    allowed_actions: [pseudonymize, drop]
+  resource_identifier:
+    description: ID của tài nguyên nghiệp vụ như báo cáo, dataset, truy vấn hoặc file xuất.
+    allowed_actions: [pseudonymize, drop]
+  device_identifier:
+    description: Device ID, tên máy.
+    allowed_actions: [pseudonymize, drop]
+  network_address:
+    description: Địa chỉ IP.
+    allowed_actions: [pseudonymize, drop]
+  personal_name:
+    description: Tên người. Không cần cho phân tích vì định danh tài khoản đã đủ để nối lịch sử.
+    allowed_actions: [drop]
+  client_context:
+    description: User-Agent, browser, OS, device type, country, region, ASN.
+    allowed_actions: [keep, derive, drop]
+  unstructured_content:
+    description: URL query, request/response body, nội dung email hoặc file, free text.
+    allowed_actions: [derive, drop]
+  sensitive_personal_attribute:
+    description: Điểm tâm lý, đánh giá tính cách.
+    allowed_actions: [drop]
+  behavior_context:
+    description: Timestamp, action, outcome, resource type, số lượng.
+    allowed_actions: [keep, derive, drop]
+  label:
+    description: Nhãn hoặc bằng chứng. drop khỏi event output; ground truth giữ ở labels/<source_id>/.
+    allowed_actions: [drop]
+  provenance:
+    description: >-
+      Thông tin truy vết như khóa bản ghi, số dòng, tên file nguồn. Chỉ dùng để
+      sinh event_id và raw_ref; không chép vào output vì có thể chứa định danh.
+    allowed_actions: [drop]
+
+pseudonymization:
+  algorithm: HMAC-SHA-256
+  # input_encoding: định nghĩa tại contracts/README.md mục 4.1.
+  input: [identity_namespace, identifier_type, normalized_value]
+  input_encoding: compact_json_array_utf8
+  output_encoding: hex
+  # Quản lý khóa (lưu trữ, chia sẻ, chạy lại với khóa cũ): privacy_spec.md mục 4.1.
+  key:
+    format: hex
+    min_bytes: 32
+    version_env: PSEUDONYM_KEY_VERSION
+    key_env_template: PSEUDONYM_HMAC_KEY_{version}
+    version_pattern: "^K[0-9]+$"
+  # Loại thực thể, không phụ thuộc tên cột đích hoặc vai trò actor/target.
+  identifier_types:
+  - account
+  - session
+  - request
+  - resource
+  - device
+  - network
+  - web_domain
+  - email_address
+  - scenario
+
+# Lớp phát hiện bổ sung; không thay thế phân loại schema và allowlist.
+# Regex không phân biệt hoa thường.
+secret_detection:
+  # Dùng ở preflight: trường nguồn khớp mẫu phải được mapping khai báo drop.
+  field_name_patterns:
+    - "pass(word|wd)?"
+    - "token"
+    - "secret"
+    - "cookie"
+    - "authorization"
+    - "api[_-]?key"
+    - "otp|mfa[_-]?code"
+    - "private[_-]?key"
+  # Dùng ở pre_publish: quét giá trị trong output đã xử lý.
+  value_patterns:
+    - "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    - "eyJ[A-Za-z0-9_-]+\\.eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"
+    - "bearer\\s+[A-Za-z0-9._~+/=-]{20,}"
+
+# Kiểm tra theo giai đoạn. Mỗi mã kiểm tra có error_class và hành vi.
+# fail_batch: không phát hành output của batch.
+# reject_record: bỏ bản ghi, batch tiếp tục. drop_and_count: loại trường, ghi số lượng.
+checks:
+  preflight:
+    key_unavailable: {error_class: privacy, on_fail: fail_batch}
+    unmapped_source_field: {error_class: privacy, on_fail: fail_batch}
+    action_not_allowed: {error_class: privacy, on_fail: fail_batch}
+    secret_field_not_dropped: {error_class: privacy, on_fail: fail_batch}
+  record_processing:
+    secret_field_dropped: {error_class: privacy, on_fail: drop_and_count}
+    schema_invalid_record: {error_class: schema, on_fail: reject_record}
+  pre_publish:
+    output_field_not_in_contract: {error_class: privacy, on_fail: fail_batch}
+    secret_value_in_output: {error_class: privacy, on_fail: fail_batch}
+    verification_unavailable: {error_class: privacy, on_fail: fail_batch}
+
+# Số đếm ghi vào run manifest (contracts/README.md mục 4.5).
+reporting:
+  per_check: [check, error_class, count]
+  coverage: [input_records, output_records, rejected_records_by_check, rejected_ratio]

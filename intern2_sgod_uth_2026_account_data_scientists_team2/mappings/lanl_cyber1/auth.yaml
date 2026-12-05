@@ -1,0 +1,265 @@
+mapping_spec_version: 0.3.0
+mapping_id: lanl_cyber1.auth
+mapping_version: 0.1.1
+source:
+  source_id: lanl_cyber1
+  release: cyber1
+  identity_namespace: lanl_cyber1.cyber1
+  resource: auth
+  reader:
+    format: csv
+    encoding: utf-8
+    delimiter: ','
+    quotechar: '"'
+    header: false
+    compression: gzip
+  columns:
+  - time
+  - source_user
+  - destination_user
+  - source_computer
+  - destination_computer
+  - auth_type
+  - logon_type
+  - orientation
+  - result
+  null_values:
+  - '?'
+target:
+  contract: contracts/account_events.odcs.yaml
+  version: 0.6.1
+  object: account_events
+privacy_policy_version: 0.3.0
+identity:
+  strategy: file_record
+  key_fields: []
+  scope_fields: []
+time:
+  event_time:
+    input: null
+    status: unknown
+  observed_at:
+    input: null
+    status: unknown
+  available_at:
+    input: null
+    status: unknown
+constants: {}
+rules:
+- inputs:
+  - time
+  category: behavior_context
+  action: keep
+  outputs:
+  - source_event_time
+  transform: copy
+  on_missing: reject_record
+- inputs:
+  - source_user
+  category: account_identifier
+  action: pseudonymize
+  outputs:
+  - account_key
+  transform: identifier_hmac
+  on_missing: 'null'
+  options:
+    normalization: preserve_exact
+- inputs:
+  - destination_user
+  category: account_identifier
+  action: pseudonymize
+  outputs:
+  - target_account_key
+  transform: identifier_hmac
+  on_missing: 'null'
+  options:
+    normalization: preserve_exact
+- inputs:
+  - source_computer
+  category: device_identifier
+  action: pseudonymize
+  outputs:
+  - device_key
+  transform: identifier_hmac
+  on_missing: 'null'
+  options:
+    normalization: preserve_exact
+- inputs:
+  - destination_computer
+  category: device_identifier
+  action: pseudonymize
+  outputs:
+  - target_device_key
+  transform: identifier_hmac
+  on_missing: 'null'
+  options:
+    normalization: preserve_exact
+- inputs:
+  - auth_type
+  category: behavior_context
+  action: derive
+  outputs:
+  - auth_method
+  transform: enum_lookup
+  on_missing: 'null'
+  options:
+    # EDA A2.3: the MICROSOFT_AUTHENTICATION_* tokens are truncations of one package name.
+    cases:
+      Kerberos:
+        auth_method: kerberos
+      NTLM:
+        auth_method: ntlm
+      Negotiate:
+        auth_method: negotiate
+      MICROSOFT_AUTHENTICATION_PACKAGE_V1_0:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PACKAGE_V1_:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PACKAGE_V1:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PACKAGE_V:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PACKAGE_:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PACKAGE:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PACKAG:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PACKA:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PACK:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PAC:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_PA:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_P:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION_:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATION:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATIO:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICATI:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICAT:
+        auth_method: msv1_0
+      MICROSOFT_AUTHENTICA:
+        auth_method: msv1_0
+      NETWARE_AUTHENTICATION_PACKAGE_V1_0:
+        auth_method: other
+      ACRONIS_RELOGON_AUTHENTICATION_PACKAGE:
+        auth_method: other
+      CygwinLsa:
+        auth_method: other
+      Setuid:
+        auth_method: other
+      TivoliAP:
+        auth_method: other
+      Wave:
+        auth_method: other
+      N:
+        auth_method: other
+- inputs:
+  - logon_type
+  category: behavior_context
+  action: derive
+  outputs:
+  - logon_type
+  transform: enum_lookup
+  on_missing: 'null'
+  options:
+    cases:
+      Network:
+        logon_type: network
+      Service:
+        logon_type: os_service
+      Unlock:
+        logon_type: unlock
+      Interactive:
+        logon_type: interactive
+      Batch:
+        logon_type: batch
+      NewCredentials:
+        logon_type: new_credentials
+      NetworkCleartext:
+        logon_type: network_cleartext
+      RemoteInteractive:
+        logon_type: remote_interactive
+      CachedInteractive:
+        logon_type: cached_interactive
+- inputs:
+  - orientation
+  category: behavior_context
+  action: derive
+  outputs:
+  - event_class
+  - action_type
+  - stage
+  transform: enum_lookup
+  on_missing: reject_record
+  options:
+    cases:
+      LogOn:
+        event_class: authentication
+        action_type: login
+        stage: attempted
+      LogOff:
+        event_class: session_activity
+        action_type: logout
+        stage: observed
+      TGT:
+        event_class: authentication
+        action_type: authentication_ticket
+        stage: attempted
+      TGS:
+        event_class: authentication
+        action_type: service_ticket_request
+        stage: attempted
+      AuthMap:
+        event_class: authentication
+        action_type: authentication_other
+        stage: attempted
+      ScreenLock:
+        event_class: session_activity
+        action_type: screen_lock
+        stage: observed
+      ScreenUnlock:
+        event_class: session_activity
+        action_type: screen_unlock
+        stage: attempted
+- inputs:
+  - result
+  category: behavior_context
+  action: derive
+  outputs:
+  - outcome
+  transform: enum_lookup
+  on_missing: unknown
+  options:
+    cases:
+      Success:
+        outcome: success
+      Fail:
+        outcome: failure
+labels: null
+limitations:
+- Reader and missing semantics follow the datasheet; '?' is the publisher's missing marker
+  in every column. Notebook 01 verifies these declarations; its results_a.json is evidence
+  only after a completed full run on the same source fingerprint.
+- time is relative seconds from an undisclosed epoch; event_time, observed_at and available_at stay
+  unknown. source_event_time preserves relative order and intervals, including relative 24-hour
+  cycles, but not calendar dates or weekdays. Order within a second is the file order, not a
+  measured temporal order; notebook 01 measures the proportion of tied timestamps.
+- Labels come from the separate redteam resource (label_registry lanl_cyber1.redteam_compromise),
+  matched before pseudonymization on time, source user and both computers; unmatched and ambiguous
+  label rows are counted, never guessed.
+- AuthMap meaning is undocumented (datasheet section 7); it is kept as authentication_other rather
+  than assigned a specific activity.
+- One row is one authentication record with its observed result; ScreenLock and LogOff record a
+  state change, so their stage is observed. A row is not a session and no session key exists.
+- target_account_key and target_device_key are copied as recorded and may equal account_key and
+  device_key; equal keys mean the same entity.
+- Computer and user names are already anonymized by the publisher; they are still pseudonymized so
+  that no source token reaches published outputs.

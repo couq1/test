@@ -1,0 +1,56 @@
+# Tệp chứa thông tin nhạy cảm
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+secrets/
+
+# Data
+# Không dùng **/data/*, để không bỏ qua nhầm package Python tên "data".
+/*/data/*
+!/*/data/README.md
+!/*/data/sources
+*.csv
+*.tsv
+*.parquet
+*.jsonl
+*.gz
+*.zip
+*.db
+*.sqlite
+*.duckdb
+!**/tests/fixtures/**
+
+# Model
+*.pkl
+*.joblib
+*.pt
+*.onnx
+*.safetensors
+
+# Môi trường và bộ nhớ đệm Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+build/
+dist/
+*.egg-info/
+
+# Log và tệp cục bộ của trình soạn thảo
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local EDA execution archives and runtime test directories
+/*/reports/eda/*/runs/
+/*/reports/eda/*/*.sample.json
+/*/reports/eda/*/figures_sample/
+.pytest_runtime*/
+.venv_mvp/

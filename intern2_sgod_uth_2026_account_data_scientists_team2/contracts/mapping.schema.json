@@ -1,0 +1,854 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source event mapping v0.4.0 (v0.3.0 compatible)",
+  "type": "object",
+  "properties": {
+    "mapping_spec_version": {
+      "enum": [
+        "0.3.0",
+        "0.4.0"
+      ]
+    },
+    "mapping_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mapping_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "identity_namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_.-]*$"
+        },
+        "reader": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "enum": [
+                "csv",
+                "jsonl"
+              ]
+            },
+            "encoding": {
+              "type": "string",
+              "minLength": 1
+            },
+            "delimiter": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            },
+            "quotechar": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            },
+            "header": {
+              "type": "boolean"
+            },
+            "compression": {
+              "enum": [
+                "none",
+                "gzip"
+              ]
+            }
+          },
+          "required": [
+            "format",
+            "encoding",
+            "compression"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "format": {
+                    "const": "csv"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "delimiter",
+                  "quotechar",
+                  "header"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "delimiter": false,
+                  "quotechar": false,
+                  "header": false
+                }
+              }
+            }
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "null_values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "source_id",
+        "identity_namespace",
+        "resource",
+        "reader",
+        "columns",
+        "null_values"
+      ],
+      "additionalProperties": false
+    },
+    "target": {
+      "$ref": "#/$defs/contractRef",
+      "properties": {
+        "contract": {
+          "const": "contracts/account_events.odcs.yaml"
+        },
+        "object": {
+          "const": "account_events"
+        }
+      }
+    },
+    "privacy_policy_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "strategy": {
+          "enum": [
+            "source_key",
+            "file_record"
+          ]
+        },
+        "key_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "scope_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "strategy",
+        "key_fields",
+        "scope_fields"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "source_key"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "key_fields": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "key_fields": {
+                "maxItems": 0
+              },
+              "scope_fields": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "time": {
+      "type": "object",
+      "properties": {
+        "event_time": {
+          "$ref": "#/$defs/timeRule"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timeRule"
+        },
+        "available_at": {
+          "$ref": "#/$defs/timeRule"
+        }
+      },
+      "required": [
+        "event_time"
+      ],
+      "additionalProperties": false
+    },
+    "constants": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "enum": [
+              "keep",
+              "derive",
+              "pseudonymize",
+              "drop"
+            ]
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "transform": {
+            "enum": [
+              "copy",
+              "nonnegative_integer",
+              "nonnegative_number",
+              "identifier_hmac",
+              "enum_lookup",
+              "file_extension",
+              "hostname_hmac",
+              "email_address_hmac",
+              "email_recipients_hmac"
+            ]
+          },
+          "on_missing": {
+            "enum": [
+              "null",
+              "unknown",
+              "reject_record",
+              "empty_set"
+            ]
+          },
+          "options": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "inputs",
+          "category",
+          "action",
+          "outputs"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "drop"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "outputs": {
+                  "maxItems": 0
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "transform"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "on_missing"
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "transform",
+                "on_missing"
+              ],
+              "properties": {
+                "outputs": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "transform"
+              ],
+              "properties": {
+                "transform": {
+                  "enum": [
+                    "copy",
+                    "nonnegative_integer",
+                    "nonnegative_number"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "options": {
+                  "maxProperties": 0
+                },
+                "inputs": {
+                  "maxItems": 1
+                },
+                "outputs": {
+                  "maxItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "transform"
+              ],
+              "properties": {
+                "transform": {
+                  "const": "identifier_hmac"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "options": {
+                  "type": "object",
+                  "properties": {
+                    "normalization": {
+                      "enum": [
+                        "preserve_exact",
+                        "ip_address"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "normalization"
+                  ],
+                  "additionalProperties": false
+                },
+                "inputs": {
+                  "maxItems": 1
+                },
+                "outputs": {
+                  "maxItems": 1
+                }
+              },
+              "required": [
+                "options"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "transform"
+              ],
+              "properties": {
+                "transform": {
+                  "const": "enum_lookup"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "options": {
+                  "type": "object",
+                  "properties": {
+                    "cases": {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "cases"
+                  ],
+                  "additionalProperties": false
+                },
+                "inputs": {
+                  "maxItems": 1
+                }
+              },
+              "required": [
+                "options"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "transform"
+              ],
+              "properties": {
+                "transform": {
+                  "const": "file_extension"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "options": {
+                  "type": "object",
+                  "properties": {
+                    "allowed_extensions": {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]{1,12}$"
+                      }
+                    }
+                  },
+                  "required": [
+                    "allowed_extensions"
+                  ],
+                  "additionalProperties": false
+                },
+                "inputs": {
+                  "maxItems": 1
+                },
+                "outputs": {
+                  "const": [
+                    "file_extension"
+                  ]
+                }
+              },
+              "required": [
+                "options"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "transform"
+              ],
+              "properties": {
+                "transform": {
+                  "const": "hostname_hmac"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "options": {
+                  "maxProperties": 0
+                },
+                "inputs": {
+                  "maxItems": 1
+                },
+                "outputs": {
+                  "maxItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "transform"
+              ],
+              "properties": {
+                "transform": {
+                  "const": "email_address_hmac"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "options": {
+                  "maxProperties": 0
+                },
+                "inputs": {
+                  "maxItems": 1
+                },
+                "outputs": {
+                  "maxItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "transform"
+              ],
+              "properties": {
+                "transform": {
+                  "const": "email_recipients_hmac"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "options": {
+                  "type": "object",
+                  "properties": {
+                    "delimiter": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1
+                    }
+                  },
+                  "required": [
+                    "delimiter"
+                  ],
+                  "additionalProperties": false
+                },
+                "outputs": {
+                  "const": [
+                    "recipient_keys",
+                    "recipient_count"
+                  ]
+                }
+              },
+              "required": [
+                "options"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "labels": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/contractRef",
+              "properties": {
+                "contract": {
+                  "const": "contracts/dataset_labels.odcs.yaml"
+                },
+                "object": {
+                  "const": "dataset_labels"
+                }
+              }
+            },
+            "inline_fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "label_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "values": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "input",
+                  "label_id",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              "uniqueItems": true,
+              "minItems": 1
+            }
+          },
+          "required": [
+            "target",
+            "inline_fields"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "mapping_spec_version",
+    "mapping_id",
+    "mapping_version",
+    "source",
+    "target",
+    "privacy_policy_version",
+    "identity",
+    "time",
+    "constants",
+    "rules",
+    "labels",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contractRef": {
+      "type": "object",
+      "properties": {
+        "contract": {
+          "type": "string",
+          "pattern": "^contracts/[A-Za-z0-9_.-]+\\.odcs\\.yaml$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "object": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "contract",
+        "version",
+        "object"
+      ],
+      "additionalProperties": false
+    },
+    "timeRule": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "timezone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "native",
+            "reconstructed",
+            "unknown"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "input",
+        "status"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "native",
+                  "reconstructed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "timezone",
+              "evidence",
+              "formats"
+            ],
+            "properties": {
+              "input": {
+                "type": "string",
+                "minLength": 1
+              },
+              "timezone": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "timezone": {
+                "type": "null"
+              },
+              "method": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "reconstructed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "method"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "properties": {
+              "reader": {
+                "properties": {
+                  "format": {
+                    "const": "jsonl"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "mapping_spec_version": {
+            "const": "0.4.0"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+mapping_spec_version: 0.3.0
+mapping_id: rba.login_log
+mapping_version: 0.3.1
+source:
+  source_id: rba
+  release: 1.0.0
+  identity_namespace: rba.1.0.0
+  resource: login_log
+  reader:
+    format: csv
+    encoding: utf-8
+    delimiter: ','
+    quotechar: '"'
+    header: true
+    compression: none
+  columns:
+  - index
+  - Login Timestamp
+  - User ID
+  - Round-Trip Time [ms]
+  - IP Address
+  - Country
+  - Region
+  - City
+  - ASN
+  - User Agent String
+  - Browser Name and Version
+  - OS Name and Version
+  - Device Type
+  - Login Successful
+  - Is Attack IP
+  - Is Account Takeover
+  null_values:
+  - ''
+target:
+  contract: contracts/account_events.odcs.yaml
+  version: 0.6.1
+  object: account_events
+privacy_policy_version: 0.3.0
+identity:
+  strategy: source_key
+  key_fields:
+  - index
+  scope_fields: []
+time:
+  event_time:
+    input: null
+    status: unknown
+  observed_at:
+    input: null
+    status: unknown
+  available_at:
+    input: null
+    status: unknown
+constants:
+  event_class: authentication
+  action_type: login
+  stage: attempted
+rules:
+- inputs:
+  - index
+  category: provenance
+  action: drop
+  outputs: []
+  reason: 'A3.3: source key, never copied to event output.'
+- inputs:
+  - Login Timestamp
+  category: behavior_context
+  action: keep
+  outputs:
+  - source_event_time
+  transform: copy
+  on_missing: 'null'
+- inputs:
+  - User ID
+  category: account_identifier
+  action: pseudonymize
+  outputs:
+  - account_key
+  transform: identifier_hmac
+  on_missing: 'null'
+  options:
+    normalization: preserve_exact
+- inputs:
+  - Round-Trip Time [ms]
+  category: behavior_context
+  action: derive
+  outputs:
+  - round_trip_time_ms
+  transform: nonnegative_number
+  on_missing: 'null'
+- inputs:
+  - IP Address
+  category: network_address
+  action: pseudonymize
+  outputs:
+  - network_key
+  transform: identifier_hmac
+  on_missing: 'null'
+  options:
+    normalization: ip_address
+- inputs:
+  - Country
+  category: client_context
+  action: keep
+  outputs:
+  - geo_country
+  transform: copy
+  on_missing: 'null'
+- inputs:
+  - Region
+  category: client_context
+  action: drop
+  outputs: []
+  reason: 'Datasheet 5.2: generated geography has no preserved fine-location meaning.'
+- inputs:
+  - City
+  category: client_context
+  action: drop
+  outputs: []
+  reason: 'Datasheet 5.2: generated geography has no preserved fine-location meaning.'
+- inputs:
+  - ASN
+  category: client_context
+  action: derive
+  outputs:
+  - network_asn
+  transform: nonnegative_integer
+  on_missing: 'null'
+- inputs:
+  - User Agent String
+  category: client_context
+  action: drop
+  outputs: []
+  reason: Privacy minimization; retain only source-provided classified browser/OS/device
+    context.
+- inputs:
+  - Browser Name and Version
+  category: client_context
+  action: keep
+  outputs:
+  - client_browser
+  transform: copy
+  on_missing: 'null'
+- inputs:
+  - OS Name and Version
+  category: client_context
+  action: keep
+  outputs:
+  - client_os
+  transform: copy
+  on_missing: 'null'
+- inputs:
+  - Device Type
+  category: client_context
+  action: derive
+  outputs:
+  - device_type
+  transform: enum_lookup
+  on_missing: 'null'
+  options:
+    cases:
+      bot:
+        device_type: bot
+      desktop:
+        device_type: desktop
+      mobile:
+        device_type: mobile
+      tablet:
+        device_type: tablet
+      unknown:
+        device_type: unknown
+- inputs:
+  - Login Successful
+  category: behavior_context
+  action: derive
+  outputs:
+  - outcome
+  transform: enum_lookup
+  on_missing: unknown
+  options:
+    cases:
+      'True':
+        outcome: success
+      'False':
+        outcome: failure
+- inputs:
+  - Is Attack IP
+  category: label
+  action: drop
+  outputs: []
+  reason: Annotation only, not an event feature.
+- inputs:
+  - Is Account Takeover
+  category: label
+  action: drop
+  outputs: []
+  reason: Annotation only, not an event feature.
+labels:
+  target:
+    contract: contracts/dataset_labels.odcs.yaml
+    version: 0.2.0
+    object: dataset_labels
+  inline_fields:
+  - input: Is Attack IP
+    label_id: rba.attack_ip
+    values:
+      'True': 'true'
+      'False': 'false'
+  - input: Is Account Takeover
+    label_id: rba.account_takeover
+    values:
+      'True': 'true'
+      'False': 'false'
+limitations:
+- EDA A1-A6 of run rba-A-20261129T212410Z-da0a6fcf9488 supplies reader, source key,
+  tokens and missing semantics.
+- 'One row is a login attempt with its observed outcome: stage attempted, never a
+  pre-decision requested event with known result.'
+- The current attempt outcome must not be used in its own scoring features. Historical
+  outcomes require the explicitly documented replay-availability assumption.
+- 'No timezone or availability evidence: absolute timestamps remain null/unknown.
+  source_event_time preserves generated ordering only.'
+- No session/device identity or account role is observed; do not manufacture them
+  from browser, device type or IP.
+- Synthetic network/browser attributes cannot be treated as real location or reputation.
+  ATO false is unverified; Attack IP is not ATO.
+- RTT may depend on the completed outcome (datasheet 5.2); exclude it from pre-decision
+  scoring features without independent availability evidence.

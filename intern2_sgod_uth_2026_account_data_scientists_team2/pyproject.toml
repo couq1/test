@@ -1,0 +1,70 @@
+[project]
+name = "account-behavior-security-gateway"
+version = "0.1.0"
+description = "Identity-centric security event pipeline, UEBA risk scoring, and decision API"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "duckdb>=1.2,<2",
+    "numpy>=2,<3",
+    "jsonschema>=4.23,<5",
+    "pyyaml>=6,<7",
+    "pytz>=2025.1,<2028",
+    "tzdata>=2025.1,<2028; sys_platform == 'win32'",
+]
+
+[dependency-groups]
+dev = [
+    # Fixture CI installs only this group; runtime imports remain declared in both scopes.
+    "duckdb>=1.2,<2",
+    "numpy>=2,<3",
+    "pytz>=2025.1,<2028",
+    "tzdata>=2025.1,<2028; sys_platform == 'win32'",
+    "jsonschema>=4.23,<5",
+    "pyyaml>=6,<7",
+    "mypy>=1.15,<2",
+    "types-pyyaml>=6,<7",
+    "types-jsonschema>=4.23,<5",
+    "pytest>=8,<10",
+    "pytest-asyncio>=1.0,<2",
+    "pytest-cov>=6,<8",
+    "ruff>=0.11,<1",
+    "jinja2>=3.1,<4",
+]
+analysis = [
+    "ipykernel>=6.29,<8",
+    "matplotlib>=3.9,<4",
+    "scipy>=1.14,<2",
+    "nbclient>=0.10,<1",
+]
+report = [
+    # Dashboard rendering; also in dev because CI installs only that group.
+    "jinja2>=3.1,<4",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "absg_data"
+module-root = "src"
+
+[project.scripts]
+absg-data = "absg_data.cli:main"
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-config --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+# Notebook-only libraries live in the analysis group, which the CI type check does not install.
+module = ["IPython", "IPython.*", "cycler", "matplotlib", "matplotlib.*", "scipy", "scipy.*", "nbclient", "nbformat"]
+ignore_missing_imports = true

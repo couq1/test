@@ -1,0 +1,181 @@
+schema_version: 1.0.0
+version: 0.3.0
+source_scope:
+- rba
+time_assumption: source-order replay; availability unknown
+features:
+- id: prior_event_count
+  operation: history_count
+  grain: login_attempt
+  warmup: 0
+  output_type: integer
+  description: Số lần đăng nhập đã có trước lần chấm, không gồm thời điểm hiện tại.
+  basis: B1.3
+  cutoff: strictly_earlier_source_time
+  missing: null_with_explicit_status
+  formula: count of same-account events with source time strictly smaller
+  required_fields:
+  - account_key
+  - source_event_time
+  output_domain:
+    minimum: 0
+  not_computable:
+  - missing_account
+  - missing_time
+  - insufficient_history
+  measurement_evidence:
+    run_id: rba-B-20261130T042205Z
+    item_id: B1.3
+    selection_reason: Observed fields and causal replay feasible; coverage, warmup
+      and stability limits measured explicitly in C, not selected for label separation
+- id: failure_fraction_prev10
+  operation: ratio_previous
+  grain: login_attempt
+  warmup: 10
+  output_type: number
+  description: Tỷ lệ thất bại trong 10 lần đăng nhập trước, khi mọi kết quả lịch sử
+    đều được quan sát.
+  basis: B2
+  cutoff: strictly_earlier_source_time
+  missing: null_with_explicit_status
+  input: outcome
+  window_events: 10
+  known_values:
+  - success
+  - failure
+  numerator_values:
+  - failure
+  formula: number of numerator outcomes divided by known outcomes in last window_events
+    eligible prior events
+  required_fields:
+  - account_key
+  - source_event_time
+  - outcome
+  output_domain:
+    minimum: 0
+    maximum: 1
+  not_computable:
+  - missing_account
+  - missing_time
+  - insufficient_history
+  - missing_history_input
+  measurement_evidence:
+    run_id: rba-B-20261130T042205Z
+    item_id: B2
+    selection_reason: Observed fields and causal replay feasible; coverage, warmup
+      and stability limits measured explicitly in C, not selected for label separation
+- id: network_distinct_prev10
+  operation: distinct_previous
+  grain: login_attempt
+  warmup: 10
+  output_type: integer
+  description: Số mạng khác nhau trong 10 lần đăng nhập trước; không phải số thiết
+    bị.
+  basis: B2
+  cutoff: strictly_earlier_source_time
+  missing: null_with_explicit_status
+  input: network_key
+  window_events: 10
+  formula: count distinct input in last window_events eligible prior events
+  required_fields:
+  - account_key
+  - source_event_time
+  - network_key
+  output_domain:
+    minimum: 0
+    maximum: 10
+  not_computable:
+  - missing_account
+  - missing_time
+  - insufficient_history
+  - missing_history_input
+  measurement_evidence:
+    run_id: rba-B-20261130T042205Z
+    item_id: B2
+    selection_reason: Observed fields and causal replay feasible; coverage, warmup
+      and stability limits measured explicitly in C, not selected for label separation
+- id: network_new_to_account
+  operation: new_value
+  grain: login_attempt
+  warmup: 10
+  output_type: integer
+  description: Mạng của lần chấm chưa xuất hiện ở thời điểm nhỏ hơn trong lịch sử
+    tài khoản.
+  basis: B2
+  cutoff: strictly_earlier_source_time
+  missing: null_with_explicit_status
+  input: network_key
+  formula: 1 if current input absent from all strictly earlier same-account events,
+    otherwise 0
+  required_fields:
+  - account_key
+  - source_event_time
+  - network_key
+  output_domain:
+    minimum: 0
+    maximum: 1
+  not_computable:
+  - missing_account
+  - missing_time
+  - insufficient_history
+  - missing_input
+  measurement_evidence:
+    run_id: rba-B-20261130T042205Z
+    item_id: B2
+    selection_reason: Observed fields and causal replay feasible; coverage, warmup
+      and stability limits measured explicitly in C, not selected for label separation
+  cold_start_basis:
+    item_id: B5.2
+    measure: network_new
+    group: all
+    rule: Smallest registered prior-event count with novelty rate <= twice rate at
+      100; strict prior time only
+- id: country_new_to_account
+  operation: new_value
+  grain: login_attempt
+  warmup: 100
+  output_type: integer
+  description: Token quốc gia synthetic của lần chấm chưa xuất hiện trong lịch sử;
+    không suy vị trí thật.
+  basis: B2
+  cutoff: strictly_earlier_source_time
+  missing: null_with_explicit_status
+  input: geo_country
+  formula: 1 if current input absent from all strictly earlier same-account events,
+    otherwise 0
+  required_fields:
+  - account_key
+  - source_event_time
+  - geo_country
+  output_domain:
+    minimum: 0
+    maximum: 1
+  not_computable:
+  - missing_account
+  - missing_time
+  - insufficient_history
+  - missing_input
+  measurement_evidence:
+    run_id: rba-B-20261130T042205Z
+    item_id: B2
+    selection_reason: Observed fields and causal replay feasible; coverage, warmup
+      and stability limits measured explicitly in C, not selected for label separation
+  cold_start_basis:
+    item_id: B5.2
+    measure: country_new
+    group: all
+    rule: Smallest registered prior-event count with novelty rate <= twice rate at
+      100; strict prior time only
+selection_status: Selected for feature profiling after EDA B; no label/detector selection
+numeric_comparison:
+  absolute_tolerance: 1.0e-12
+  relative_tolerance: 1.0e-10
+ordering:
+- parsed source_event_time
+- physical source order within pinned manifest files
+availability_assumption: source events available at source time; actual available_at
+  unknown
+selection_evidence:
+  path: reports/eda/rba/results_b.json
+  sha256: 0cf1bd60cccb97e39a2402e7c3bc4bef3dfe5a57f291f9d8cf5a96602a7f6eac
+  size_bytes: 299482

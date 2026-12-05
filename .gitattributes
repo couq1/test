@@ -1,0 +1,2 @@
+# Lưu LF trong repo để Windows/macOS/Linux không tạo diff giả do xuống dòng.
+* text=auto eol=lf

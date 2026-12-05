@@ -1,0 +1,794 @@
+# This contract describes standardized, sanitized events, not source CSV files.
+# Source-specific transformations and timestamp assumptions belong in source mappings.
+apiVersion: v3.2.0
+kind: DataContract
+id: account_security.account_events
+name: account_events
+version: 0.6.1
+description:
+  purpose: >-
+    Định nghĩa cấu trúc và ý nghĩa chung của sự kiện hoạt động tài khoản để
+    phân tích hành vi và nghiên cứu bảo mật trong ABSG.
+  usage: >-
+    Mỗi bản ghi biểu diễn một sự kiện đã được kiểm soát dữ liệu nhạy cảm và
+    chuẩn hóa bằng source adapter. Một thao tác có thể sinh nhiều sự kiện ở
+    các giai đoạn khác nhau. Các nguồn chỉ điền trường có bằng chứng; trường
+    không được quan sát để null. Cách ánh xạ và giả định theo từng nguồn nằm
+    trong source mapping có phiên bản.
+  limitations: >-
+    Contract mô tả dữ liệu, không tự thực thi privacy filtering, holdout,
+    access control hoặc kiểm thử mapping. Không chứa nhãn tấn công, incident,
+    risk score hay quyết định detector; chúng thuộc các dataset/contract riêng.
+    Dữ liệu synthetic và log lịch sử không được mặc định có timestamp UTC hoặc
+    thời điểm khả dụng thực tế. Chưa có cam kết SLA hay độ phủ cho mọi nguồn.
+tags:
+  - account-security
+  - ueba
+  - standardized-events
+
+schema:
+  - id: account_events_obj
+    name: account_events
+    logicalType: object
+    description: >-
+      Một dòng là một sự kiện nguồn đã được chuẩn hóa, kèm provenance để
+      truy vết tới bản ghi nguồn trong vùng lưu trữ có kiểm soát.
+    dataGranularityDescription: >-
+      Một sự kiện riêng lẻ; các sự kiện cùng thao tác có thể khác stage/outcome.
+    properties:
+      # Identity and lineage
+      - name: source
+        logicalType: string
+        required: true
+        primaryKey: true
+        primaryKeyPosition: 1
+        description: Mã nguồn đã đăng ký trong data/sources/. Không đồng nghĩa với namespace danh tính hoặc
+          tenant.
+      - name: source_release
+        logicalType: string
+        required: false
+        description: Phiên bản dataset nếu nguồn có khái niệm release; log vận hành có thể null. Input cụ thể
+          được pin trong run manifest.
+      - name: event_id
+        logicalType: string
+        required: true
+        primaryKey: true
+        primaryKeyPosition: 2
+        description: >-
+          ID ổn định, duy nhất trong phạm vi source: 128 bit đầu (32 ký tự hex) của SHA-256
+          trên identity của bản ghi theo contracts/README.md mục 4.2.
+        logicalTypeOptions:
+          pattern: ^[0-9a-f]{32}$
+      - name: schema_version
+        logicalType: string
+        required: true
+        description: >-
+          Phiên bản contract mà bên ghi đã dùng; không phải phiên bản dữ liệu nguồn. Liệt kê
+          mọi phiên bản có cùng cấu trúc bản ghi với phiên bản hiện tại (contracts/README.md mục 2).
+        enum:
+        - value: 0.6.0
+          description: Cùng cấu trúc; 0.6.1 chỉ bổ sung định nghĩa của stage.
+        - value: 0.6.1
+      - name: raw_ref
+        logicalType: string
+        required: true
+        description: >-
+          Tham chiếu tới bản ghi nguồn dạng `<resource>:<thứ tự bản ghi>`, bắt đầu từ 1;
+          artifact nguồn được xác định bằng fingerprint trong run manifest. Không chứa
+          thông tin nhạy cảm; chỉ tác vụ intake mới phân giải về dữ liệu nguồn.
+        logicalTypeOptions:
+          pattern: ^[a-z0-9_.-]+:[1-9][0-9]*$
+      - name: mapping_version
+        logicalType: string
+        required: true
+        description: >-
+          Phiên bản source mapping đã sinh ra dòng này. Khi một mapping bị phát
+          hiện sai, dùng trường này để tìm mọi bản ghi chịu ảnh hưởng.
+      - name: data_origin
+        logicalType: string
+        required: true
+        description: Xuất xứ sự kiện theo source manifest. Không đồng nghĩa với độ tin cậy nhãn; giữ riêng dữ
+          liệu quan sát và dữ liệu sinh.
+        enum:
+        - value: production_observed
+        - value: lab_observed
+        - value: public_observed
+        - value: public_synthetic_derived
+        - value: public_synthetic
+        - value: sandbox_observed
+        - value: sandbox_generated
+      # Event semantics
+      - name: event_class
+        logicalType: string
+        required: true
+        description: >-
+          Nhóm sự kiện chuẩn hóa. Nguồn không ánh xạ được phải được báo lỗi
+          mapping, không tự gán sang một class tùy ý.
+        enum:
+          - value: authentication
+          - value: account_change
+          - value: session_activity
+          - value: resource_activity
+          - value: device_activity
+          - value: communication_activity
+          - value: web_activity
+      - name: action_type
+        logicalType: string
+        required: true
+        description: >-
+          Từ vựng hành động dùng chung, gồm các thao tác hệ thống cần quan sát và hành động của các nguồn
+          đã đăng ký; lớp và hoạt động OCSF tương ứng ở customProperty ocsfActivityByAction. file_copy là
+          copy file, không quy định nơi đến hoặc kết quả; data_export là thao tác xuất dữ liệu có bằng
+          chứng; authentication_ticket và service_ticket_request là yêu cầu vé Kerberos TGT và TGS;
+          authentication_other là sự kiện xác thực mà nguồn ghi nhận nhưng không nói rõ loại hoạt động;
+          screen_lock và screen_unlock là khóa và mở khóa màn hình của phiên đang có;
+          session_revoke là phiên bị chấm dứt bởi hệ thống hoặc quản trị viên, logout là người dùng tự
+          đăng xuất; user_impersonate là quản trị viên hành động dưới danh nghĩa tài khoản khác;
+          recovery_info_change là đổi email hoặc số điện thoại khôi phục. Giá trị mới cần review và đổi
+          version.
+        enum:
+        - value: login
+        - value: logout
+        - value: mfa_verify
+        - value: authentication_ticket
+        - value: service_ticket_request
+        - value: authentication_other
+        - value: screen_lock
+        - value: screen_unlock
+        - value: session_create
+        - value: session_refresh
+        - value: session_revoke
+        - value: user_impersonate
+        - value: password_change
+        - value: password_reset
+        - value: recovery_info_change
+        - value: mfa_factor_enable
+        - value: mfa_factor_disable
+        - value: account_create
+        - value: account_lock
+        - value: api_key_create
+        - value: api_key_revoke
+        - value: privilege_assign
+        - value: privilege_revoke
+        - value: resource_access
+        - value: query_run
+        - value: data_export
+        - value: share_link_create
+        - value: scheduled_send_create
+        - value: config_change
+        - value: file_access
+        - value: file_copy
+        - value: device_connect
+        - value: device_disconnect
+        - value: email_send
+        - value: web_access
+      - name: stage
+        logicalType: string
+        required: true
+        description: >-
+          Giai đoạn của hành động; một request chưa hoàn tất không được
+          gán kết quả của sự kiện xảy ra sau.
+        enum:
+          - value: attempted
+            description: >-
+              Một lần thử được nguồn ghi thành một dòng cùng kết quả của nó; nguồn không tách yêu
+              cầu và quyết định. outcome chỉ biết sau lần thử, nên không là đầu vào chấm điểm cho
+              chính sự kiện này.
+          - value: requested
+            description: Thao tác đã được yêu cầu, chưa có quyết định; outcome là pending hoặc unknown.
+          - value: decided
+            description: Hệ thống đã quyết định cho phép hoặc từ chối yêu cầu; thao tác có thể chưa thực hiện.
+          - value: completed
+            description: Thao tác đã thực hiện xong; outcome là kết quả thực hiện.
+          - value: observed
+            description: >-
+              Thay đổi trạng thái được ghi nhận, không phải một lần thử có quyết định; ví dụ đăng
+              xuất hoặc khóa màn hình.
+      - name: outcome
+        logicalType: string
+        required: true
+        description: Kết quả đã biết ở giai đoạn sự kiện, không phải kết luận detector.
+        enum:
+          - value: pending
+            description: Chưa có kết quả tại giai đoạn này, ví dụ một yêu cầu chưa được quyết định.
+          - value: success
+            description: Thao tác hoàn tất như yêu cầu.
+          - value: failure
+            description: Thao tác được thực hiện nhưng không thành, ví dụ sai mật khẩu hoặc lỗi hệ thống.
+          - value: denied
+            description: Thao tác bị kiểm soát truy cập hoặc chính sách từ chối.
+          - value: unknown
+            description: Nguồn không cho biết kết quả.
+
+      # Time: do not invent UTC or data availability for historical sources.
+      - name: source_event_time
+        logicalType: string
+        required: false
+        description: >-
+          Biểu diễn timestamp hoặc thời gian tương đối từ nguồn; dùng khi
+          không thể chuyển an toàn sang UTC. Không bao gồm payload thô.
+      - name: event_time
+        logicalType: timestamp
+        logicalTypeOptions:
+          timezone: true
+        required: false
+        description: >-
+          Thời điểm sự kiện theo UTC, chỉ điền nếu múi giờ/offset được xác
+          định. Null khi chỉ có thời gian tương đối hoặc timestamp mơ hồ.
+      - name: event_time_status
+        logicalType: string
+        required: true
+        description: >-
+          native: có bằng chứng thời gian từ nguồn và chuyển đổi UTC hợp lệ;
+          reconstructed: được tái dựng theo quy tắc được ghi nhận;
+          unknown: chưa xác định được thời điểm tuyệt đối.
+        enum:
+          - value: native
+          - value: reconstructed
+          - value: unknown
+      - name: event_time_method
+        logicalType: string
+        required: false
+        description: >-
+          Phương pháp tái dựng event_time, bắt buộc khi status=reconstructed.
+          Source mapping ghi nguồn và version của quy tắc này.
+      - name: observed_at
+        logicalType: timestamp
+        logicalTypeOptions:
+          timezone: true
+        required: false
+        description: >-
+          Thời điểm hệ thống nguồn quan sát/ghi nhận sự kiện nếu có bằng chứng;
+          không đồng nhất với thời điểm pipeline đọc file.
+      - name: observed_at_status
+        logicalType: string
+        required: true
+        description: >-
+          native: thời điểm ghi nhận có trong nguồn; reconstructed: được suy
+          ra theo quy tắc được ghi nhận; unknown: không có căn cứ.
+        enum:
+          - value: native
+          - value: reconstructed
+          - value: unknown
+      - name: observed_at_method
+        logicalType: string
+        required: false
+        description: >-
+          Phương pháp tái dựng observed_at, bắt buộc khi status=reconstructed;
+          chi tiết và nguồn của quy tắc nằm trong source mapping.
+      # Thời điểm ingest không nằm trên từng dòng: nó đổi mỗi lần chạy và làm hash
+      # đầu ra không tái lập được. Ghi ở data/runs/<run_id>/manifest.json.
+      - name: available_at
+        logicalType: timestamp
+        logicalTypeOptions:
+          timezone: true
+        required: false
+        description: >-
+          Thời điểm event thực sự khả dụng cho hệ thống tiêu thụ, có bằng
+          chứng hoặc được tái dựng theo phương pháp được ghi rõ. Null nếu
+          không biết; không điền bằng thời điểm import dữ liệu lịch sử.
+      - name: availability_status
+        logicalType: string
+        required: true
+        description: >-
+          native: thời điểm khả dụng được quan sát; reconstructed: được suy
+          ra từ bằng chứng nguồn; unknown: không có đủ căn cứ. Giả định replay
+          phục vụ thí nghiệm phải ghi riêng trong research protocol.
+        enum:
+          - value: native
+          - value: reconstructed
+          - value: unknown
+      - name: availability_method
+        logicalType: string
+        required: false
+        description: >-
+          Phương pháp tái dựng available_at, chỉ dùng khi có bằng chứng
+          đủ rõ; chi tiết và nguồn của quy tắc nằm trong source mapping.
+
+      # Optional context. No requirement to populate these for every source.
+      - name: account_key
+        logicalType: string
+        required: false
+        classification: restricted
+        description: Khóa tài khoản đã được bảo vệ, ổn định trong namespace của nguồn. Không liên kết các nguồn
+          độc lập nếu chưa có mapping được xác minh.
+        customProperties:
+        - property: identifierType
+          value: account
+      - name: account_key_missing_reason
+        logicalType: string
+        required: false
+        description: Lý do thiếu account_key; bắt buộc khi key=null và phải null khi đã có key.
+        enum:
+          - value: pre_auth_unresolved
+          - value: source_absent
+          - value: not_applicable
+          - value: privacy_suppressed
+          - value: unresolved
+      - name: target_account_key
+        logicalType: string
+        required: false
+        classification: restricted
+        description: >-
+          Tài khoản đích hoặc chịu tác động mà nguồn ghi nhận riêng với tài khoản thực hiện; có thể trùng
+          account_key, khi đó hai khóa bằng nhau vì cùng namespace và cùng chuẩn hóa.
+        customProperties:
+        - property: identifierType
+          value: account
+      - name: session_key
+        logicalType: string
+        required: false
+        classification: restricted
+        description: Khóa phiên có trong nguồn và đã được bảo vệ; không tạo phiên giả.
+        customProperties:
+        - property: identifierType
+          value: session
+      - name: request_id
+        logicalType: string
+        required: false
+        classification: restricted
+        description: ID yêu cầu có trong nguồn, dùng liên kết các stage.
+        customProperties:
+        - property: identifierType
+          value: request
+      - name: resource_key
+        logicalType: string
+        required: false
+        classification: restricted
+        description: Khóa đã bảo vệ của tài nguyên bị truy cập hoặc thay đổi, ví dụ báo cáo hay dataset, ổn
+          định trong namespace của nguồn; loại tài nguyên ghi ở resource_type.
+        customProperties:
+        - property: identifierType
+          value: resource
+      - name: device_key
+        logicalType: string
+        required: false
+        classification: restricted
+        description: Khóa thiết bị thực hiện thao tác (thiết bị nguồn), có bằng chứng từ nguồn và đã được bảo vệ.
+          Loại thiết bị và vai trò của nó phải được source mapping giải thích.
+        customProperties:
+        - property: identifierType
+          value: device
+      - name: target_device_key
+        logicalType: string
+        required: false
+        classification: restricted
+        description: Khóa thiết bị đích của thao tác, ví dụ máy được xác thực tới, do nguồn ghi nhận riêng với
+          thiết bị nguồn và đã được bảo vệ; có thể trùng device_key khi thao tác diễn ra trên cùng máy.
+        customProperties:
+        - property: identifierType
+          value: device
+      - name: device_type
+        logicalType: string
+        required: false
+        description: Loại thiết bị máy khách ở mức khái quát, nếu có; bot là máy khách tự động theo phân loại
+          user agent.
+        enum:
+        - value: desktop
+        - value: mobile
+        - value: tablet
+        - value: bot
+        - value: unknown
+      - name: network_key
+        logicalType: string
+        required: false
+        classification: restricted
+        description: Khóa mạng đã được bảo vệ; không lưu địa chỉ IP thô.
+        customProperties:
+        - property: identifierType
+          value: network
+      - name: geo_country
+        logicalType: string
+        required: false
+        description: Mã quốc gia ISO 3166-1 alpha-2 theo nguồn hoặc enrichment được chấp thuận; có thể không
+          chính xác.
+        logicalTypeOptions:
+          pattern: ^[A-Z]{2}$
+      # Optional typed context shared by sources.
+      - name: network_asn
+        logicalType: integer
+        required: false
+        description: ASN được nguồn ghi nhận hoặc enrichment có provenance. Không enrich IP synthetic như IP
+          vận hành thật.
+        logicalTypeOptions:
+          minimum: 0
+      - name: client_browser
+        logicalType: string
+        required: false
+        description: Tên và phiên bản trình duyệt đã phân loại; không chứa User-Agent thô.
+      - name: client_os
+        logicalType: string
+        required: false
+        description: Tên và phiên bản OS đã phân loại; không phải định danh thiết bị.
+      - name: round_trip_time_ms
+        logicalType: number
+        required: false
+        description: Round-trip time theo nguồn, đơn vị ms; không mặc định là độ trễ quan sát thật.
+        logicalTypeOptions:
+          minimum: 0
+      - name: web_domain_key
+        logicalType: string
+        required: false
+        description: HMAC của hostname đã chuẩn hóa; không giữ URL, path, query hay fragment.
+        classification: restricted
+        customProperties:
+        - property: identifierType
+          value: web_domain
+      - name: sender_key
+        logicalType: string
+        required: false
+        description: HMAC của địa chỉ email người gửi; không tự đồng nhất với account_key từ user ID.
+        classification: restricted
+        customProperties:
+        - property: identifierType
+          value: email_address
+      - name: recipient_keys
+        logicalType: array
+        required: false
+        description: Tập khóa địa chỉ người nhận đã được bảo vệ, khử trùng. [] là tập rỗng đã biết; null là
+          chưa quan sát được. Không tự suy vai trò to/cc/bcc hoặc quan hệ giữa người nhận.
+        classification: restricted
+        logicalTypeOptions:
+          uniqueItems: true
+        items:
+          logicalType: string
+        customProperties:
+        - property: identifierType
+          value: email_address
+      - name: recipient_count
+        logicalType: integer
+        required: false
+        description: Số người nhận khác nhau nếu có bằng chứng; có thể được cung cấp độc lập với danh sách khóa.
+        logicalTypeOptions:
+          minimum: 0
+      - name: recipient_scope
+        logicalType: string
+        required: false
+        description: Phạm vi xa nhất của người nhận khi chia sẻ hoặc gửi dữ liệu, theo danh sách đối tác đã
+          duyệt có hiệu lực tại thời điểm sự kiện.
+        enum:
+        - value: internal
+        - value: approved_partner
+        - value: external
+        - value: unknown
+      - name: email_size_bytes
+        logicalType: integer
+        required: false
+        description: Kích thước email bằng byte theo nguồn; phải khai báo email_size_scope để tránh trộn các
+          cách đo.
+        logicalTypeOptions:
+          minimum: 0
+      - name: attachment_count
+        logicalType: integer
+        required: false
+        description: Số attachment theo nguồn, không phải số record được xuất.
+        logicalTypeOptions:
+          minimum: 0
+      - name: file_extension
+        logicalType: string
+        required: false
+        description: Phần mở rộng đã phân loại theo allowlist trong mapping; không lưu tên hoặc đường dẫn file.
+      - name: destination_type
+        logicalType: string
+        required: false
+        description: Loại nơi đến của thao tác nếu được nguồn ghi nhận; không suy ra từ nhãn.
+        enum:
+        - value: local_storage
+        - value: removable_media
+        - value: network_storage
+        - value: cloud_storage
+        - value: other
+      - name: email_size_scope
+        logicalType: string
+        required: false
+        description: Phạm vi đo email_size_bytes; unknown khi nguồn không làm rõ.
+        enum:
+        - value: without_attachments
+        - value: with_attachments
+        - value: unknown
+      - name: auth_method
+        logicalType: string
+        required: false
+        description: Giao thức hoặc gói xác thực nếu nguồn ghi nhận; không chứa credentials. negotiate là SPNEGO;
+          msv1_0 là gói MICROSOFT_AUTHENTICATION_PACKAGE_V1_0 của Windows.
+        enum:
+        - value: kerberos
+        - value: ntlm
+        - value: negotiate
+        - value: msv1_0
+        - value: other
+        - value: unknown
+      - name: auth_factor
+        logicalType: string
+        required: false
+        description: Yếu tố xác thực của sự kiện theo factor_type_id của OCSF, nếu nguồn ghi nhận; không chứa
+          mã hay bí mật của yếu tố.
+        enum:
+        - value: password
+        - value: sms
+        - value: phone_call
+        - value: email
+        - value: otp
+        - value: push_notification
+        - value: hardware_token
+        - value: u2f
+        - value: webauthn
+        - value: biometric
+        - value: security_question
+        - value: other
+        - value: unknown
+      - name: logon_type
+        logicalType: string
+        required: false
+        description: Loại logon theo phân loại logon_type_id của OCSF và Windows, nếu nguồn ghi nhận.
+        enum:
+        - value: system
+        - value: interactive
+        - value: network
+        - value: batch
+        - value: os_service
+        - value: unlock
+        - value: network_cleartext
+        - value: new_credentials
+        - value: remote_interactive
+        - value: cached_interactive
+        - value: cached_remote_interactive
+        - value: cached_unlock
+        - value: other
+        - value: unknown
+      - name: mfa_result
+        logicalType: string
+        required: false
+        description: Kết quả bước MFA gắn với một sự kiện khác, ví dụ login hoặc session_create, nếu nguồn ghi
+          nhận. Sự kiện mfa_verify ghi kết quả ở outcome và để trường này null.
+        enum:
+          - value: pass
+          - value: fail
+          - value: not_required
+          - value: unknown
+      - name: resource_type
+        logicalType: string
+        required: false
+        description: Loại tài nguyên bị truy cập hay thay đổi, nếu xác định được. Giá trị mới cần review và
+          đổi version.
+        enum:
+        - value: file
+        - value: report
+        - value: dataset
+        - value: configuration
+      - name: route_template
+        logicalType: string
+        required: false
+        description: Mẫu đường dẫn API không chứa query, ID cá nhân hoặc payload thô.
+      - name: requested_record_count
+        logicalType: integer
+        logicalTypeOptions:
+          minimum: 0
+        required: false
+        description: Số record được yêu cầu xuất tại giai đoạn requested, nếu biết.
+      - name: completed_record_count
+        logicalType: integer
+        logicalTypeOptions:
+          minimum: 0
+        required: false
+        description: Số record đã xuất thực tế tại giai đoạn completed, nếu có.
+
+    # Executable checks still require an ODCS-compatible validator/SQL engine.
+    quality:
+      - id: q_unique_source_event
+        type: library
+        metric: duplicateValues
+        arguments:
+          properties: [source, event_id]
+        mustBe: 0
+        severity: error
+        dimension: uniqueness
+        description: Cặp (source, event_id) không được trùng trong bảng chuẩn hóa.
+      - id: q_missing_account_reason
+        type: sql
+        query: >-
+          SELECT COUNT(*) FROM {object}
+          WHERE (account_key IS NULL AND account_key_missing_reason IS NULL)
+             OR (account_key IS NOT NULL AND account_key_missing_reason IS NOT NULL)
+        mustBe: 0
+        severity: error
+        dimension: consistency
+      - id: q_event_time_status
+        type: sql
+        query: >-
+          SELECT COUNT(*) FROM {object}
+          WHERE (event_time IS NULL AND event_time_status <> 'unknown')
+             OR (event_time IS NOT NULL AND event_time_status = 'unknown')
+             OR (event_time_status = 'reconstructed' AND
+                 (event_time_method IS NULL OR event_time_method = ''))
+        mustBe: 0
+        severity: error
+        dimension: consistency
+      - id: q_observed_at_status
+        type: sql
+        query: >-
+          SELECT COUNT(*) FROM {object}
+          WHERE (observed_at IS NULL AND observed_at_status <> 'unknown')
+             OR (observed_at IS NOT NULL AND observed_at_status = 'unknown')
+             OR (observed_at_status = 'reconstructed' AND
+                 (observed_at_method IS NULL OR observed_at_method = ''))
+        mustBe: 0
+        severity: error
+        dimension: consistency
+      - id: q_available_at_status
+        type: sql
+        query: >-
+          SELECT COUNT(*) FROM {object}
+          WHERE (available_at IS NULL AND availability_status <> 'unknown')
+             OR (available_at IS NOT NULL AND availability_status = 'unknown')
+             OR (availability_status = 'reconstructed' AND
+                 (availability_method IS NULL OR availability_method = ''))
+        mustBe: 0
+        severity: error
+        dimension: consistency
+      - id: q_requested_outcome
+        type: sql
+        query: >-
+          SELECT COUNT(*) FROM {object}
+          WHERE stage = 'requested' AND outcome NOT IN ('pending', 'unknown')
+        mustBe: 0
+        severity: error
+        dimension: consistency
+        description: Sự kiện yêu cầu không mang kết quả của quyết định hoặc thao tác diễn ra sau đó.
+      - id: q_mfa_result_scope
+        type: sql
+        query: >-
+          SELECT COUNT(*) FROM {object}
+          WHERE action_type = 'mfa_verify' AND mfa_result IS NOT NULL
+        mustBe: 0
+        severity: error
+        dimension: consistency
+        description: Kết quả của sự kiện mfa_verify chỉ ghi ở outcome.
+      - id: q_completed_record_count_stage
+        type: sql
+        query: >-
+          SELECT COUNT(*) FROM {object}
+          WHERE completed_record_count IS NOT NULL AND stage <> 'completed'
+        mustBe: 0
+        severity: error
+        dimension: consistency
+
+      - id: q_recipient_count
+        type: sql
+        query: SELECT COUNT(*) FROM {object} WHERE recipient_keys IS NOT NULL AND (recipient_count IS NULL OR
+          recipient_count <> array_length(recipient_keys))
+        mustBe: 0
+        severity: error
+        dimension: consistency
+        description: Nếu có tập người nhận thì count phải khớp; count-only được phép khi nguồn chỉ ghi tổng
+          số.
+      - id: q_file_copy_resource
+        type: sql
+        query: SELECT COUNT(*) FROM {object} WHERE action_type = 'file_copy' AND (resource_type IS NULL OR resource_type
+          <> 'file')
+        mustBe: 0
+        severity: error
+        dimension: consistency
+        description: Copy có tài nguyên là file; destination_type mô tả nơi đến nếu biết.
+      - id: q_email_size_scope
+        type: sql
+        query: SELECT COUNT(*) FROM {object} WHERE (email_size_bytes IS NOT NULL AND email_size_scope IS NULL)
+          OR (email_size_bytes IS NULL AND email_size_scope IS NOT NULL)
+        mustBe: 0
+        severity: error
+        dimension: consistency
+        description: Kích thước email và phạm vi đo đi cùng nhau.
+      - id: q_action_class
+        type: sql
+        query: SELECT COUNT(*) FROM {object} WHERE NOT ((action_type = 'login' AND event_class = 'authentication') OR
+          (action_type = 'logout' AND event_class = 'session_activity') OR (action_type = 'mfa_verify' AND
+          event_class = 'authentication') OR (action_type = 'authentication_ticket' AND event_class =
+          'authentication') OR (action_type = 'service_ticket_request' AND event_class = 'authentication') OR
+          (action_type = 'authentication_other' AND event_class = 'authentication') OR (action_type =
+          'screen_lock' AND event_class = 'session_activity') OR (action_type = 'screen_unlock' AND
+          event_class = 'session_activity') OR (action_type = 'session_create' AND event_class = 'session_activity') OR (action_type =
+          'session_refresh' AND event_class = 'session_activity') OR (action_type = 'session_revoke' AND
+          event_class = 'session_activity') OR (action_type = 'user_impersonate' AND event_class =
+          'session_activity') OR (action_type = 'password_change' AND event_class = 'account_change') OR
+          (action_type = 'password_reset' AND event_class = 'account_change') OR (action_type =
+          'recovery_info_change' AND event_class = 'account_change') OR (action_type = 'mfa_factor_enable' AND
+          event_class = 'account_change') OR (action_type = 'mfa_factor_disable' AND event_class =
+          'account_change') OR (action_type = 'account_create' AND event_class = 'account_change') OR (action_type
+          = 'account_lock' AND event_class = 'account_change') OR (action_type = 'api_key_create' AND event_class
+          = 'account_change') OR (action_type = 'api_key_revoke' AND event_class = 'account_change') OR
+          (action_type = 'privilege_assign' AND event_class = 'account_change') OR (action_type =
+          'privilege_revoke' AND event_class = 'account_change') OR (action_type = 'resource_access' AND
+          event_class = 'resource_activity') OR (action_type = 'query_run' AND event_class = 'resource_activity')
+          OR (action_type = 'data_export' AND event_class = 'resource_activity') OR (action_type =
+          'share_link_create' AND event_class = 'resource_activity') OR (action_type = 'scheduled_send_create' AND
+          event_class = 'resource_activity') OR (action_type = 'config_change' AND event_class =
+          'resource_activity') OR (action_type = 'file_access' AND event_class = 'resource_activity') OR
+          (action_type = 'file_copy' AND event_class = 'resource_activity') OR (action_type = 'device_connect' AND
+          event_class = 'device_activity') OR (action_type = 'device_disconnect' AND event_class =
+          'device_activity') OR (action_type = 'email_send' AND event_class = 'communication_activity') OR
+          (action_type = 'web_access' AND event_class = 'web_activity'))
+        mustBe: 0
+        severity: error
+        dimension: consistency
+        description: Action and event class must agree with the canonical vocabulary.
+
+customProperties:
+- property: qualitySqlDialect
+  value: duckdb
+- property: eventClassByAction
+  value:
+    login: authentication
+    logout: session_activity
+    mfa_verify: authentication
+    authentication_ticket: authentication
+    service_ticket_request: authentication
+    authentication_other: authentication
+    screen_lock: session_activity
+    screen_unlock: session_activity
+    session_create: session_activity
+    session_refresh: session_activity
+    session_revoke: session_activity
+    user_impersonate: session_activity
+    password_change: account_change
+    password_reset: account_change
+    recovery_info_change: account_change
+    mfa_factor_enable: account_change
+    mfa_factor_disable: account_change
+    account_create: account_change
+    account_lock: account_change
+    api_key_create: account_change
+    api_key_revoke: account_change
+    privilege_assign: account_change
+    privilege_revoke: account_change
+    resource_access: resource_activity
+    query_run: resource_activity
+    data_export: resource_activity
+    share_link_create: resource_activity
+    scheduled_send_create: resource_activity
+    config_change: resource_activity
+    file_access: resource_activity
+    file_copy: resource_activity
+    device_connect: device_activity
+    device_disconnect: device_activity
+    email_send: communication_activity
+    web_access: web_activity
+  description: Canonical event class for each supported action; source mappings cannot change its meaning.
+- property: ocsfActivityByAction
+  value:
+    login: Authentication/Logon
+    logout: Authentication/Logoff
+    mfa_verify: Authentication/Other
+    authentication_ticket: Authentication/Authentication Ticket
+    service_ticket_request: Authentication/Service Ticket Request
+    authentication_other: Authentication/Other
+    screen_lock: Authentication/Other
+    screen_unlock: Authentication/Other
+    session_create: Authentication/Other
+    session_refresh: Authentication/Other
+    session_revoke: Authentication/Logoff
+    user_impersonate: Authentication/Other
+    password_change: Account Change/Password Change
+    password_reset: Account Change/Password Reset
+    recovery_info_change: Account Change/Other
+    mfa_factor_enable: Account Change/MFA Factor Enable
+    mfa_factor_disable: Account Change/MFA Factor Disable
+    account_create: Account Change/Create
+    account_lock: Account Change/Lock
+    api_key_create: Account Change/Other
+    api_key_revoke: Account Change/Other
+    privilege_assign: User Access Management/Assign Privileges
+    privilege_revoke: User Access Management/Revoke Privileges
+    resource_access: Web Resources Activity/Read
+    query_run: Datastore Activity/Query
+    data_export: Web Resources Activity/Export
+    share_link_create: Web Resources Activity/Other
+    scheduled_send_create: Web Resources Activity/Other
+    config_change: API Activity/Update
+    file_access: File System Activity/Read
+    file_copy: File System Activity/Other
+    device_connect: Peripheral Activity/Connect
+    device_disconnect: Peripheral Activity/Disconnect
+    email_send: Email Activity/Send
+    web_access: HTTP Activity/Get
+  description: OCSF 1.x class and activity name for each action; Other means OCSF defines no dedicated
+    activity for it.

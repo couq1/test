@@ -1,0 +1,26 @@
+# Dataset source manifest
+source_id: rba
+name: Login Data Set for Risk-Based Authentication
+release: "1.0.0"
+
+provenance:
+  dataset_url: https://zenodo.org/records/6782156
+  dataset_doi: "10.5281/zenodo.6782156"
+  repository_url: https://github.com/das-group/rba-dataset
+  license: CC-BY-4.0
+  data_origin: public_synthetic_derived
+
+upstream_archives:
+  - filename: rba-dataset.zip
+    size_bytes: 1093700330
+    md5: "cc1b1078b3929650e6c08678caffcc57"
+
+resources:
+  - resource: login_log
+    path: landing/rba/rba-dataset/rba-dataset.csv
+    role: source_log
+    format: csv
+    size_bytes: 9052907531
+    sha256: "001f3589595821519b53428aee656b4458e43d8f5b4b9beb6ec2bed8f2209067"
+
+assessment: research/datasets/datasheets/rba.md

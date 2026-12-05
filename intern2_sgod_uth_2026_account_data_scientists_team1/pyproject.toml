@@ -1,0 +1,49 @@
+[project]
+name = "absg-team1"
+version = "0.1.0"
+description = "AI-based account behavior anomaly detection using interaction sequences and context"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+keywords = ["ueba", "anomaly-detection", "account-security", "sequence-modeling"]
+dependencies = [
+    # Contract boundary and versioned configuration.
+    "pydantic>=2.10,<3",
+    "pyyaml>=6,<7",
+
+    # Columnar event processing and point-in-time feature preparation.
+    "polars>=1.24,<2",
+    "duckdb>=1.2,<2",
+
+    # Classical anomaly-detection baselines and reproducible artifacts.
+    "scikit-learn>=1.6,<2",
+    "joblib>=1.4,<2",
+]
+
+[dependency-groups]
+# Công cụ kiểm tra
+dev = [
+    "mypy>=1.15,<2",
+    "pytest>=8,<10",
+    "ruff>=0.11,<1",
+    "types-pyyaml>=6.0.12,<7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-config --strict-markers"
+testpaths = ["tests"]
+xfail_strict = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true

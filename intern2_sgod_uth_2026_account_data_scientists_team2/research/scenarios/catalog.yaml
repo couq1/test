@@ -1,0 +1,301 @@
+# Scenario catalog: kịch bản rủi ro và đối chứng hợp lệ của hệ thống giả định.
+#
+# Cấu trúc theo cách các hệ thống phát hiện production tổ chức nội dung: kịch bản nhóm theo
+# mối đe dọa và gắn kỹ thuật MITRE ATT&CK (như Analytic Story của Splunk); tín hiệu trỏ vào
+# schema chuẩn hóa của dự án (như detection trỏ vào data model, hay Data Component của
+# ATT&CK); độ phủ theo nguồn dữ liệu đánh giá riêng (như visibility của DeTT&CT).
+#
+# Catalog mô tả kịch bản CẦN quan sát gì. Nguồn dữ liệu nào cung cấp được tín hiệu nào
+# thuộc Evaluability Matrix, không ghi ở đây.
+#
+# - Hệ thống, vai trò và tác nhân T1–T3: research/system_context.md.
+# - Đơn vị chấm điểm: mọi thao tác trong sequence đều được chấm khi được yêu cầu
+#   (stage requested, hoặc attempted với lần thử đăng nhập), trước khi hệ thống trả kết quả.
+#   Bước không ghi stage có stage requested. target_action là thao tác gây hại mà cảnh báo phải đến trước;
+#   useful_until là mốc cuối mà cảnh báo còn hữu ích.
+# - threat_basis: bằng chứng mối đe dọa có thật (sự cố, báo cáo, nghiên cứu) cho thấy
+#   kịch bản đáng được quan sát.
+# - Kịch bản và tín hiệu khái niệm được viết khi xác định bài toán; liên kết tín hiệu với
+#   contract được thêm ở B6 của nguồn đầu tiên, khi contract được tạo; kịch bản từ pattern
+#   được bổ sung khi khám phá hành vi.
+# - signals là signal inventory. Tín hiệu có source: account_events phải trỏ tới
+#   action_type, trường và giá trị có thật trong contract; source: context là ngữ cảnh
+#   có thời điểm hiệu lực (vai trò, nhân sự, ticket, độ nhạy của tài nguyên), thuộc
+#   đặc tả ngữ cảnh riêng.
+# - evidence_status theo thang bằng chứng: hypothesized → validated (kiểm chứng độc lập).
+catalog_version: 0.1.0
+contract: contracts/account_events.odcs.yaml
+contract_version: 0.6.1
+attack_version: enterprise-v20
+
+signals:
+  - id: session_device_change
+    description: Cùng một phiên xuất hiện với thiết bị hoặc mạng khác so với lúc phiên được tạo.
+    source: account_events
+    fields: [session_key, device_key, network_key]
+  - id: new_device
+    description: Thiết bị chưa từng xuất hiện trong lịch sử của tài khoản.
+    source: account_events
+    action_types: [login, session_create]
+    fields: [device_key]
+  - id: new_network
+    description: Mạng, ASN hoặc quốc gia chưa từng xuất hiện trong lịch sử của tài khoản.
+    source: account_events
+    action_types: [login, session_create]
+    fields: [network_key, network_asn, geo_country]
+  - id: mfa_push_burst
+    description: Nhiều yêu cầu MFA dạng push bị từ chối hoặc hết hạn liên tiếp, có thể kết thúc bằng một lần chấp nhận.
+    source: account_events
+    action_types: [mfa_verify]
+    fields: [auth_factor, outcome]
+    values:
+      auth_factor: [push_notification]
+      outcome: [success, failure, denied]
+  - id: login_failure_pattern
+    description: Đăng nhập thất bại theo tài khoản và theo mạng nguồn, gồm thử nhiều mật khẩu trên một tài khoản và một mật khẩu trên nhiều tài khoản.
+    source: account_events
+    action_types: [login]
+    fields: [account_key, network_key, outcome]
+    values:
+      outcome: [failure]
+  - id: account_recovery_change
+    description: Đổi email hoặc số điện thoại khôi phục, đặt lại mật khẩu, thêm hoặc gỡ thiết bị MFA.
+    source: account_events
+    action_types: [recovery_info_change, password_reset, mfa_factor_enable, mfa_factor_disable]
+    fields: [account_key, target_account_key]
+  - id: export_volume
+    description: Khối lượng và loại tài nguyên của yêu cầu xuất dữ liệu so với lịch sử của tài khoản.
+    source: account_events
+    action_types: [data_export]
+    fields: [requested_record_count, completed_record_count, resource_type, resource_key]
+  - id: external_send
+    description: Chia sẻ link hoặc lập lịch gửi báo cáo, kèm phạm vi người nhận.
+    source: account_events
+    action_types: [share_link_create, scheduled_send_create]
+    fields: [recipient_scope]
+  - id: resource_breadth
+    description: Số tài nguyên khác nhau được truy cập hoặc truy vấn so với lịch sử của tài khoản.
+    source: account_events
+    action_types: [resource_access, query_run]
+    fields: [resource_key, resource_type]
+  - id: sensitive_action_sequence
+    description: Chuỗi thao tác truy cập, truy vấn và xuất dữ liệu của tài khoản qua nhiều phiên.
+    source: account_events
+    action_types: [resource_access, query_run, data_export]
+    fields: [session_key, resource_key]
+  - id: privilege_change
+    description: Gán hoặc thu hồi quyền, gồm trường hợp quản trị viên tự gán quyền cho chính mình.
+    source: account_events
+    action_types: [privilege_assign, privilege_revoke]
+    fields: [account_key, target_account_key]
+  - id: impersonation
+    description: Quản trị viên hành động dưới danh nghĩa tài khoản khác.
+    source: account_events
+    action_types: [user_impersonate]
+    fields: [account_key, target_account_key]
+  - id: actor_role
+    description: Vai trò của tài khoản tại thời điểm sự kiện, theo thời điểm hiệu lực.
+    source: context
+  - id: assignment_change
+    description: Thay đổi phòng ban, chức vụ hoặc nhiệm vụ của nhân viên theo hệ thống nhân sự.
+    source: context
+  - id: support_ticket
+    description: Ticket hỗ trợ liên quan đến tài khoản, như đổi điện thoại hoặc xin reset MFA, kèm thời điểm.
+    source: context
+  - id: resource_sensitivity
+    description: Mức nhạy cảm và bộ phận sở hữu của tài nguyên.
+    source: context
+
+scenarios:
+  - id: SC-01
+    title: Chiếm phiên đã xác thực rồi yêu cầu xuất dữ liệu từ thiết bị khác
+    threat_basis:
+      - "Okta 2023: session token trong file HAR bị dùng để chiếm phiên khách hàng"
+      - "Google 2024: malware đánh cắp cookie phiên, lý do ra đời Device Bound Session Credentials"
+    actor: T2
+    attack: [T1539, T1550.004, T1213]
+    preconditions: Tài khoản có quyền xuất báo cáo; kẻ tấn công có cookie của một phiên còn hiệu lực, đã qua MFA.
+    sequence:
+      - {action: session_create, note: Nạn nhân tạo phiên trên thiết bị quen}
+      - {action: resource_access, note: Cùng phiên, xuất hiện từ thiết bị và mạng khác}
+      - {action: data_export, stage: requested, note: Thao tác mục tiêu}
+    target_action: {action: data_export, stage: requested}
+    useful_until: Trước khi yêu cầu xuất dữ liệu đạt stage completed.
+    benign_counterpart:
+      description: Người dùng chuyển sang máy khác và tiếp tục công việc thường lệ.
+      sequence:
+        - {action: session_create, note: Phiên mới trên máy mới, qua MFA}
+        - {action: data_export, stage: requested, note: Khối lượng và tài nguyên như lịch sử}
+      distinguishing: Bên hợp lệ tạo phiên mới có xác thực; bên tấn công dùng lại phiên cũ từ thiết bị khác.
+    required_signals: [session_device_change, new_device, export_volume, actor_role, resource_sensitivity]
+    verification: Nhật ký điều phối kịch bản của sandbox.
+    evidence_status: hypothesized
+
+  - id: SC-02
+    title: Đổi thông tin khôi phục rồi thực hiện thao tác nhạy cảm
+    threat_basis:
+      - "Bursztein et al., IMC 2014: kẻ chiếm tài khoản thủ công đổi thông tin tài khoản để khóa chủ thật"
+      - "MITRE ATT&CK T1098 Account Manipulation"
+    actor: T2
+    attack: [T1098, T1098.005]
+    preconditions: Kẻ tấn công nắm một phiên hợp lệ của tài khoản.
+    sequence:
+      - {action: recovery_info_change, note: Email khôi phục mới thuộc miền cá nhân}
+      - {action: data_export, stage: requested, note: Thao tác mục tiêu, ngay sau khi đổi}
+    target_action: {action: data_export, stage: requested}
+    useful_until: Trước khi yêu cầu xuất dữ liệu đạt stage completed.
+    benign_counterpart:
+      description: Người dùng đổi điện thoại và cập nhật thông tin khôi phục.
+      sequence:
+        - {action: mfa_factor_enable, note: Thiết bị MFA mới, có ticket đổi điện thoại}
+        - {action: recovery_info_change, note: Số điện thoại mới}
+        - {action: resource_access, note: Công việc thường lệ, không xuất dữ liệu bất thường}
+      distinguishing: Khoảng cách tới thao tác nhạy cảm, kết quả xác thực và việc có ticket trước đó.
+    required_signals: [account_recovery_change, new_device, export_volume, support_ticket]
+    verification: Nhật ký điều phối kịch bản của sandbox.
+    evidence_status: hypothesized
+
+  - id: SC-03
+    title: Truy cập nhiều tài nguyên ngoài thói quen
+    threat_basis:
+      - "CERT Insider Threat Test Dataset: kịch bản người nội bộ thu thập dữ liệu trước khi rời tổ chức"
+      - "MITRE CTID Insider Threat TTP Knowledge Base"
+    actor: T3
+    attack: [T1213, T1078]
+    preconditions: Tài khoản có quyền đọc các tài nguyên đó theo vai trò.
+    sequence:
+      - {action: resource_access, note: Nhiều báo cáo của bộ phận khác trong thời gian ngắn}
+      - {action: query_run, note: Truy vấn dataset chưa từng dùng}
+      - {action: data_export, stage: requested, note: Thao tác mục tiêu}
+    target_action: {action: resource_access, stage: requested}
+    useful_until: Trước khi một yêu cầu xuất dữ liệu trong chuỗi đạt stage completed.
+    benign_counterpart:
+      description: Người dùng được giao một nhiệm vụ mới.
+      sequence:
+        - {action: privilege_assign, note: Quyền mới được gán theo thay đổi nhiệm vụ}
+        - {action: resource_access, note: Tài nguyên thuộc phạm vi nhiệm vụ mới}
+      distinguishing: Có thay đổi vai trò hoặc nhiệm vụ có hiệu lực trước khi phạm vi truy cập mở rộng.
+    required_signals: [resource_breadth, privilege_change, assignment_change, actor_role, resource_sensitivity]
+    verification: Nhật ký điều phối kịch bản của sandbox.
+    evidence_status: hypothesized
+
+  - id: SC-04
+    title: Rút dữ liệu chậm qua nhiều phiên, xen giữa các thao tác bình thường
+    threat_basis:
+      - "CERT Insider Threat Test Dataset: kịch bản rút dữ liệu tăng dần qua nhiều ngày"
+      - "MITRE CTID Insider Threat TTP Knowledge Base"
+    actor: T3
+    attack: [T1213]
+    preconditions: Tài khoản hợp lệ, có quyền xuất dữ liệu; hành vi trải qua nhiều phiên.
+    sequence:
+      - {action: resource_access, note: Thao tác thường lệ}
+      - {action: data_export, stage: requested, note: Xuất từng phần nhỏ, lặp qua nhiều phiên}
+      - {action: resource_access, note: Thao tác thường lệ xen giữa}
+      - {action: data_export, stage: requested, note: Thao tác mục tiêu của lần chấm}
+    target_action: {action: data_export, stage: requested}
+    useful_until: Trước khi tổng dữ liệu đã xuất trong chuỗi đạt phạm vi mà chính sách coi là rò rỉ.
+    benign_counterpart:
+      description: Công việc hợp lệ diễn ra qua nhiều phiên.
+      sequence:
+        - {action: resource_access, note: Theo lịch làm việc thường lệ}
+        - {action: data_export, stage: requested, note: Báo cáo định kỳ đúng lịch sử}
+      distinguishing: Tổng khối lượng và tài nguyên tích lũy qua nhiều phiên so với hồ sơ dài hạn.
+    required_signals: [sensitive_action_sequence, export_volume, resource_breadth, resource_sensitivity]
+    verification: Nhật ký điều phối kịch bản của sandbox.
+    evidence_status: hypothesized
+
+  - id: SC-05
+    title: MFA fatigue, phiên mới, đổi khôi phục, xuất và gửi dữ liệu ra ngoài
+    threat_basis:
+      - "Uber 2022: MFA fatigue kèm giả danh bộ phận IT"
+      - "CISA: khuyến nghị number matching chống MFA fatigue"
+    actor: T1
+    attack: [T1621, T1098, T1213]
+    preconditions: Kẻ tấn công có mật khẩu đúng nhưng thiếu yếu tố MFA; MFA dùng push.
+    sequence:
+      - {action: mfa_verify, stage: requested, note: Nhiều push bị từ chối hoặc hết hạn, cuối cùng được chấp nhận}
+      - {action: session_create, stage: requested, note: Thiết bị và ASN chưa từng thấy}
+      - {action: recovery_info_change, note: Email khôi phục thuộc miền cá nhân}
+      - {action: data_export, stage: requested, note: Khối lượng vượt lịch sử}
+      - {action: scheduled_send_create, stage: requested, note: Gửi ra ngoài phạm vi thường lệ}
+    target_action: {action: data_export, stage: requested}
+    useful_until: Trước khi dữ liệu xuất được gửi ra ngoài.
+    benign_counterpart:
+      description: Người dùng đổi điện thoại, MFA được duyệt ngay lần đầu.
+      sequence:
+        - {action: mfa_verify, stage: requested, note: Chấp nhận ngay push đầu tiên}
+        - {action: session_create, stage: requested, note: Thiết bị mới, IP và ASN quen}
+        - {action: data_export, stage: requested, note: Báo cáo nhỏ đúng lịch sử}
+      distinguishing: Chuỗi push bị từ chối dồn dập, đổi khôi phục sang miền cá nhân và khối lượng xuất bất thường; riêng thiết bị mới không đủ để kết luận.
+    required_signals: [mfa_push_burst, new_device, new_network, account_recovery_change, export_volume, external_send]
+    verification: Nhật ký điều phối kịch bản của sandbox.
+    evidence_status: hypothesized
+
+  - id: SC-06
+    title: Reset MFA qua helpdesk, thiết bị lạ rồi xuất dữ liệu
+    threat_basis:
+      - "CISA AA23-320A Scattered Spider: giả danh nhân viên gọi helpdesk để reset mật khẩu và MFA (MGM 2023)"
+    actor: T1
+    attack: [T1684.001, T1098.005]
+    preconditions: Kẻ tấn công biết đủ thông tin để giả danh nhân viên khi gọi helpdesk.
+    sequence:
+      - {action: mfa_factor_enable, note: Quản trị viên đăng ký thiết bị MFA mới cho tài khoản bị giả danh}
+      - {action: session_create, stage: requested, note: Thiết bị lạ dùng yếu tố MFA vừa đăng ký}
+      - {action: data_export, stage: requested, note: Thao tác mục tiêu}
+    target_action: {action: data_export, stage: requested}
+    useful_until: Trước khi yêu cầu xuất dữ liệu đạt stage completed.
+    benign_counterpart:
+      description: Reset hợp lệ do người dùng mất điện thoại.
+      sequence:
+        - {action: mfa_factor_enable, note: Có ticket và xác minh danh tính trước đó}
+        - {action: session_create, stage: requested, note: Thiết bị mới của chính người dùng}
+        - {action: resource_access, note: Công việc thường lệ}
+      distinguishing: Ticket và xác minh danh tính trước khi reset, cùng hành vi sau khi vào phiên.
+    required_signals: [account_recovery_change, support_ticket, new_device, export_volume]
+    verification: Nhật ký điều phối kịch bản của sandbox.
+    evidence_status: hypothesized
+
+  - id: SC-07
+    title: Password spray và brute-force trên trang đăng nhập
+    threat_basis:
+      - "Microsoft 2024, Midnight Blizzard: password spray số lần thử thấp qua residential proxy"
+    actor: T1
+    attack: [T1110.001, T1110.003]
+    preconditions: Kẻ tấn công biết hoặc đoán được danh sách tên tài khoản.
+    sequence:
+      - {action: login, stage: attempted, note: Một hoặc vài mật khẩu thử trên nhiều tài khoản, tốc độ thấp}
+      - {action: login, stage: attempted, note: Thử đúng mật khẩu, bước tiếp theo là MFA}
+    target_action: {action: login, stage: attempted}
+    useful_until: Trước khi một lần đăng nhập từ nguồn đó tạo được phiên.
+    benign_counterpart:
+      description: Người dùng gõ sai mật khẩu vài lần, hoặc nhiều nhân viên đăng nhập qua cùng một NAT.
+      sequence:
+        - {action: login, stage: attempted, note: Vài lần thất bại rồi thành công trên một tài khoản}
+      distinguishing: Số tài khoản khác nhau bị thử từ cùng một mạng và nhịp thử, thay vì số lần thất bại của một tài khoản.
+    required_signals: [login_failure_pattern, new_network]
+    verification: Nhật ký điều phối kịch bản của sandbox.
+    evidence_status: hypothesized
+
+  - id: SC-08
+    title: Quản trị viên tự gán quyền hoặc mạo danh để đọc và xuất dữ liệu nghiệp vụ
+    threat_basis:
+      - "Verizon DBIR: mẫu sự cố Privilege Misuse"
+      - "MITRE CTID Insider Threat TTP Knowledge Base"
+    actor: T3
+    attack: [T1078, T1098]
+    preconditions: Tài khoản quản trị viên, theo vai trò mặc định không đọc dữ liệu nghiệp vụ.
+    sequence:
+      - {action: privilege_assign, note: Tự gán vai trò có quyền xuất, hoặc mạo danh tài khoản có quyền}
+      - {action: resource_access, note: Báo cáo nghiệp vụ ngoài vai trò quản trị}
+      - {action: data_export, stage: requested, note: Thao tác mục tiêu}
+    target_action: {action: data_export, stage: requested}
+    useful_until: Trước khi yêu cầu xuất dữ liệu đạt stage completed.
+    benign_counterpart:
+      description: Quản trị viên mạo danh người dùng để hỗ trợ theo ticket.
+      sequence:
+        - {action: user_impersonate, note: Có ticket hỗ trợ của chính tài khoản đó}
+        - {action: resource_access, note: Màn hình liên quan đến lỗi được báo, không xuất dữ liệu}
+      distinguishing: Ticket hỗ trợ, phạm vi tài nguyên được mở và việc có xuất dữ liệu hay không.
+    required_signals: [privilege_change, impersonation, export_volume, support_ticket, actor_role]
+    verification: Nhật ký điều phối kịch bản của sandbox.
+    evidence_status: hypothesized

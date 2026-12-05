@@ -1,0 +1,42 @@
+# Dataset source manifest
+source_id: cert_r4.2
+name: CERT Insider Threat Test Dataset r4.2
+release: "r4.2"
+
+provenance:
+  dataset_url: https://kilthub.cmu.edu/articles/dataset/Insider_Threat_Test_Dataset/12841247/1
+  dataset_doi: "10.1184/R1/12841247.v1"
+  license: CC-BY-4.0
+  license_notes: >-
+    CC BY 4.0 as declared by the official distribution (KiltHub). The archive's
+    ExactData End User Agreement also applies its stricter terms: no
+    publishing or redistribution; copies only for backup or archival purposes;
+    derivative works only as reports and research papers that use the data to
+    the minimal extent necessary, with "Copyright (c) 2011 ExactData, LLC, All
+    Rights Reserved." when reproducing portions of the data. Whether a full
+    standardized copy produced by the pipeline is permitted is not stated.
+  data_origin: public_synthetic
+
+upstream_archives:
+  - filename: r4.2.tar.bz2
+    size_bytes: 4824287500
+    md5: "cf64caa378acb77cd0c608a5576d998c"
+
+  - filename: answers.tar.bz2
+    size_bytes: 1254678
+    md5: "c0c96eaa06915e417504f932756f58d8"
+
+resources:
+  # Event logs
+  - resource: event_logs
+    path: landing/cert_r4.2/r4.2/
+    role: source_log
+    format: directory
+
+  # Ground truth
+  - resource: answer_key
+    path: labels/cert/answers
+    role: ground_truth
+    format: directory
+
+assessment: research/datasets/datasheets/cert_r4.2.md

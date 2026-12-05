@@ -1,0 +1,24 @@
+# Dataset source manifest
+source_id: cert_r5.2
+name: <tên dataset>
+release: "<phiên bản>"
+
+provenance:
+  dataset_url: <URL phân phối chính thức>
+  dataset_doi: "<DOI>"
+  license: <mã SPDX>
+  data_origin: <public_observed | public_synthetic_derived | public_synthetic | ...>
+
+upstream_archives:
+  - filename: <tên file tải về>
+    size_bytes: <số byte>
+    md5: "<md5 nhà phát hành công bố>"
+
+resources:
+  - path: landing/cert_r5.2/<file>
+    role: source_log
+    format: <csv | directory | ...>
+    size_bytes: <số byte>
+    sha256: "<sha256>"
+
+assessment: research/datasets/datasheets/cert_r5.2.md

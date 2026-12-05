@@ -1,0 +1,65 @@
+# Dataset source manifest
+source_id: lanl_cyber1
+name: Comprehensive, Multi-Source Cyber-Security Events
+# The publisher distributes a single release without a version label; "cyber1" is its identifier on csr.lanl.gov.
+release: "cyber1"
+
+provenance:
+  dataset_url: https://csr.lanl.gov/data/cyber1/
+  dataset_doi: "10.17021/1179829"
+  license: CC0-1.0
+  data_origin: public_observed
+
+# The published files are the gzip files kept in landing/ and labels/; they are not extracted.
+# No publisher checksum has been compared yet; integrity was checked with gzip -t.
+upstream_archives:
+  - filename: auth.txt.gz
+    size_bytes: 7626505158
+  - filename: dns.txt.gz
+    size_bytes: 185104940
+  - filename: flows.txt.gz
+    size_bytes: 1083479090
+  - filename: proc.txt.gz
+    size_bytes: 2358611874
+  - filename: redteam.txt.gz
+    size_bytes: 4846
+
+resources:
+  # Event logs
+  - resource: auth
+    path: landing/lanl_cyber1/auth.txt.gz
+    role: source_log
+    format: csv_gzip
+    size_bytes: 7626505158
+    sha256: "9c6b0cc261b0edd19324f6fd1839743224938a7f644ed202ca70bd70a89bf672"
+
+  - resource: dns
+    path: landing/lanl_cyber1/dns.txt.gz
+    role: source_log
+    format: csv_gzip
+    size_bytes: 185104940
+    sha256: "3e1cb718baa6be7af7bd376324285be45d99ee2563d22bc4abf023572120cab9"
+
+  - resource: flows
+    path: landing/lanl_cyber1/flows.txt.gz
+    role: source_log
+    format: csv_gzip
+    size_bytes: 1083479090
+    sha256: "60e0cfeae74f820e7dad42a06291941bd329b547439f12705435927278082f98"
+
+  - resource: proc
+    path: landing/lanl_cyber1/proc.txt.gz
+    role: source_log
+    format: csv_gzip
+    size_bytes: 2358611874
+    sha256: "af82f47ebf3ffc6dc392a01f890caa6157a5c7581a2cf0b1821801347f293ae4"
+
+  # Ground truth
+  - resource: redteam
+    path: labels/lanl_cyber1/redteam.txt.gz
+    role: ground_truth
+    format: csv_gzip
+    size_bytes: 4846
+    sha256: "606635837c684ad11e464075ecf97bc5df325ff7d7f64614d2d8c8af18051669"
+
+assessment: research/datasets/datasheets/lanl_cyber1.md
