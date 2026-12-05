@@ -107,6 +107,35 @@ Trước EDA hành vi phải lưu snapshot nguyên bản và SHA-256 của quy t
 
 Lý do (dẫn [datasheet cert_r4.2](datasets/datasheets/cert_r4.2.md)): nhãn ở mức người dùng trong một khoảng thời gian, mỗi ca một người dùng (mục 9). Chia theo thời gian sẽ cắt ngang ca.
 
+```yaml
+schema_version: 1.2.0
+source_id: cert_r4.2
+method: unit
+resource: null
+account_field: user
+labels:
+  label_id: cert_r4.2.insider_scenario
+  resource: answer_key
+  account_column: user
+  release_column: dataset
+  scenario_column: scenario
+  release_token: "4.2"
+  reader:
+    format: csv
+    encoding: utf-8
+    delimiter: ','
+    quotechar: '"'
+    header: true
+    compression: none
+  columns: [dataset, scenario, details, user, start, end]
+fraction:
+  numerator: 3
+  denominator: 10
+strata: ["1", "2", "3", "none"]
+minimum_positive_accounts: 3
+dominant_fraction: 0.05
+```
+
 Giới hạn: không đánh giá được kịch bản chưa từng xuất hiện; không đáp ứng ràng buộc huấn luyện trước đánh giá của TESSERACT, vì development chứa hoạt động ở mọi thời điểm. Thời gian của CERT là thời gian mô phỏng, nên rủi ro mô hình học từ "tương lai" thấp hơn với log thật.
 
 ### 3.3. `lanl_cyber1`
