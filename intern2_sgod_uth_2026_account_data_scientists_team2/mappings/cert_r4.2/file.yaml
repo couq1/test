@@ -1,0 +1,34 @@
+mapping_spec_version: 0.3.0
+mapping_id: cert_r4.2.file
+mapping_version: 0.1.0
+source:
+  source_id: cert_r4.2
+  release: "r4.2"
+  identity_namespace: cert_r4.2.r4.2
+  resource: file
+  reader: {format: csv, encoding: utf-8, delimiter: ',', quotechar: '"', header: true, compression: none}
+  columns: [id, date, user, pc, filename, content]
+  null_values: ['']
+target: {contract: contracts/account_events.odcs.yaml, version: 0.6.1, object: account_events}
+privacy_policy_version: 0.3.0
+identity: {strategy: source_key, key_fields: [id], scope_fields: []}
+time:
+  event_time: {input: null, status: unknown}
+  observed_at: {input: null, status: unknown}
+  available_at: {input: null, status: unknown}
+constants:
+  event_class: resource_activity
+  action_type: file_copy
+  stage: observed
+  outcome: success
+  resource_type: file
+rules:
+- {inputs: [id], category: provenance, action: drop, outputs: [], reason: 'Source key used only for event identity.'}
+- {inputs: [date], category: behavior_context, action: keep, outputs: [source_event_time], transform: copy, on_missing: 'null'}
+- {inputs: [user], category: account_identifier, action: pseudonymize, outputs: [account_key], transform: identifier_hmac, on_missing: 'null', options: {normalization: preserve_exact}}
+- {inputs: [pc], category: device_identifier, action: pseudonymize, outputs: [device_key], transform: identifier_hmac, on_missing: 'null', options: {normalization: preserve_exact}}
+- {inputs: [filename], category: resource_identifier, action: pseudonymize, outputs: [resource_key], transform: identifier_hmac, on_missing: 'null', options: {normalization: preserve_exact}}
+- {inputs: [content], category: unstructured_content, action: drop, outputs: [], reason: 'Hex header and keyword content are not needed for the file-copy event grain.'}
+labels: null
+limitations:
+- The source does not prove the file left the organization or identify the destination beyond the PC context.

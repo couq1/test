@@ -76,8 +76,20 @@ def _check_split(declaration: ResearchSpec) -> None:
     if config["resource"] not in (None, declaration.resource):
         raise ValueError("split_resource_mismatch")
     columns = set(declaration.mapping["source"]["columns"])
-    if {config["time_field"], config["account_field"]} - columns:
+    if config["label"]["kind"] != "unit" and {config["time_field"], config["account_field"]} - columns:
         raise ValueError("split_column_unknown")
+    if config["label"]["kind"] == "unit":
+        if config["account_field"] not in columns:
+            raise ValueError("split_column_unknown")
+        label = config["label"]
+        if {
+            label["account_column"],
+            label["release_column"],
+            label["scenario_column"],
+        } - set(label["columns"]):
+            raise ValueError("split_column_unknown")
+        manifest_resource(declaration.source_manifest, label["resource"])
+        return
     label = config["label"]
     if label["kind"] == "inline":
         if label["field"] not in columns:

@@ -1,0 +1,52 @@
+mapping_spec_version: 0.3.0
+mapping_id: cert_r4.2.logon
+mapping_version: 0.1.0
+source:
+  source_id: cert_r4.2
+  release: "r4.2"
+  identity_namespace: cert_r4.2.r4.2
+  resource: logon
+  reader:
+    format: csv
+    encoding: utf-8
+    delimiter: ','
+    quotechar: '"'
+    header: true
+    compression: none
+  columns: [id, date, user, pc, activity]
+  null_values: ['']
+target:
+  contract: contracts/account_events.odcs.yaml
+  version: 0.6.1
+  object: account_events
+privacy_policy_version: 0.3.0
+identity:
+  strategy: source_key
+  key_fields: [id]
+  scope_fields: []
+time:
+  event_time: {input: null, status: unknown}
+  observed_at: {input: null, status: unknown}
+  available_at: {input: null, status: unknown}
+constants: {}
+rules:
+- {inputs: [id], category: provenance, action: drop, outputs: [], reason: 'Source key used only for event identity.'}
+- {inputs: [date], category: behavior_context, action: keep, outputs: [source_event_time], transform: copy, on_missing: 'null'}
+- {inputs: [user], category: account_identifier, action: pseudonymize, outputs: [account_key], transform: identifier_hmac, on_missing: 'null', options: {normalization: preserve_exact}}
+- {inputs: [pc], category: device_identifier, action: pseudonymize, outputs: [device_key], transform: identifier_hmac, on_missing: 'null', options: {normalization: preserve_exact}}
+- inputs: [activity]
+  category: behavior_context
+  action: derive
+  outputs: [event_class, action_type, stage, outcome]
+  transform: enum_lookup
+  on_missing: reject_record
+  options:
+    cases:
+      Logon: {event_class: authentication, action_type: login, stage: observed, outcome: success}
+      Logoff: {event_class: session_activity, action_type: logout, stage: observed, outcome: success}
+      Lock: {event_class: session_activity, action_type: screen_lock, stage: observed, outcome: success}
+      Unlock: {event_class: session_activity, action_type: screen_unlock, stage: observed, outcome: success}
+labels: null
+limitations:
+- The CERT log uses simulated time and no timezone or availability evidence is declared.
+- Activity rows describe observed state transitions; they are not a verified login attempt sequence.

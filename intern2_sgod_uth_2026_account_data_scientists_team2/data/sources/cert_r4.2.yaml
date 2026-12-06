@@ -27,16 +27,41 @@ upstream_archives:
     md5: "c0c96eaa06915e417504f932756f58d8"
 
 resources:
-  # Event logs
-  - resource: event_logs
-    path: landing/cert_r4.2/r4.2/
+  - resource: logon
+    path: landing/cert_r4.2/r4.2/logon.csv
     role: source_log
-    format: directory
-
-  # Ground truth
+    format: csv
+    size_bytes: 58514706
+    sha256: a770601339829d544535b3cb08b2f2020a1feaa81bd88cdbfc2d452444f12a13
+  - resource: device
+    path: landing/cert_r4.2/r4.2/device.csv
+    role: source_log
+    format: csv
+    size_bytes: 28982749
+    sha256: 39925627f0219c77dbb39e5a416715298ef47c2fd25322aa44c66cb128d7291d
+  - resource: file
+    path: landing/cert_r4.2/r4.2/file.csv
+    role: source_log
+    format: csv
+    size_bytes: 193055265
+    sha256: 637281bd6d8947b2cccf90bca7096e8cfad711eab1e425c61f886b0e4edfda7f
+  - resource: email
+    path: landing/cert_r4.2/r4.2/email.csv
+    role: source_log
+    format: csv
+    size_bytes: 1362101939
+    sha256: 2ac157015873ce139f515b931ed83c6140fcd77cee3568565bea7335b318087f
+  - resource: http
+    path: landing/cert_r4.2/r4.2/http.csv
+    role: source_log
+    format: csv
+    size_bytes: 14536257467
+    sha256: 30c779a3c98d243650e65b6ac77f90327e5b4f0b8a9feb26a55f030f6fa2fb39
   - resource: answer_key
-    path: labels/cert/answers
+    path: labels/cert/answers/insiders.csv
     role: ground_truth
-    format: directory
+    format: csv
+    size_bytes: 13792
+    sha256: 394202dfd70884edb61fc9ecde9f08d6f616700e4eee0984bf06a52d1a99d726
 
 assessment: research/datasets/datasheets/cert_r4.2.md

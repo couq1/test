@@ -1,0 +1,173 @@
+mapping_spec_version: 0.4.0
+mapping_id: sandbox.app_events
+mapping_version: 1.0.0
+source:
+  source_id: sandbox
+  release: "1.0.0"
+  identity_namespace: sandbox.app.1.0.0
+  resource: app_events
+  reader:
+    format: csv
+    encoding: utf-8
+    delimiter: ","
+    quotechar: '"'
+    header: true
+    compression: none
+  columns:
+    - event_key
+    - event_time
+    - observed_at
+    - available_at
+    - account_id
+    - device_id
+    - session_id
+    - request_id
+    - resource_id
+    - trace_id
+    - event_class
+    - action_type
+    - stage
+    - outcome
+    - resource_type
+    - requested_records
+    - completed_records
+    - route_template
+  null_values: [""]
+target:
+  contract: contracts/account_events.odcs.yaml
+  version: 0.6.1
+  object: account_events
+privacy_policy_version: 0.3.0
+identity:
+  strategy: source_key
+  key_fields: [event_key]
+  scope_fields: []
+time:
+  event_time:
+    input: event_time
+    status: native
+    formats: [iso8601]
+    timezone: source_offset
+    evidence: Application stamps events in UTC using an explicit Z offset.
+  observed_at:
+    input: observed_at
+    status: native
+    formats: [iso8601]
+    timezone: source_offset
+    evidence: HTTP handler captures receive time in UTC before processing the request.
+  available_at:
+    input: available_at
+    status: native
+    formats: [iso8601]
+    timezone: source_offset
+    evidence: Application records availability immediately after writing each event.
+constants: {}
+rules:
+  - inputs: [event_key]
+    category: provenance
+    action: drop
+    outputs: []
+    reason: Row identity only; never copy the application event key.
+  - inputs: [trace_id]
+    category: provenance
+    action: drop
+    outputs: []
+    reason: Trace correlation is retained only in isolated orchestration evidence.
+  - inputs: [event_time]
+    category: behavior_context
+    action: keep
+    outputs: [source_event_time]
+    transform: copy
+    on_missing: "null"
+  - inputs: [observed_at, available_at]
+    category: behavior_context
+    action: drop
+    outputs: []
+    reason: Used only as native timestamp inputs by the time contract.
+  - inputs: [account_id]
+    category: account_identifier
+    action: pseudonymize
+    outputs: [account_key]
+    transform: identifier_hmac
+    on_missing: "null"
+    options: {normalization: preserve_exact}
+  - inputs: [device_id]
+    category: device_identifier
+    action: pseudonymize
+    outputs: [device_key]
+    transform: identifier_hmac
+    on_missing: "null"
+    options: {normalization: preserve_exact}
+  - inputs: [session_id]
+    category: session_identifier
+    action: pseudonymize
+    outputs: [session_key]
+    transform: identifier_hmac
+    on_missing: "null"
+    options: {normalization: preserve_exact}
+  - inputs: [request_id]
+    category: request_identifier
+    action: pseudonymize
+    outputs: [request_id]
+    transform: identifier_hmac
+    on_missing: "null"
+    options: {normalization: preserve_exact}
+  - inputs: [resource_id]
+    category: resource_identifier
+    action: pseudonymize
+    outputs: [resource_key]
+    transform: identifier_hmac
+    on_missing: "null"
+    options: {normalization: preserve_exact}
+  - inputs: [event_class]
+    category: behavior_context
+    action: keep
+    outputs: [event_class]
+    transform: copy
+    on_missing: "null"
+  - inputs: [action_type]
+    category: behavior_context
+    action: keep
+    outputs: [action_type]
+    transform: copy
+    on_missing: "null"
+  - inputs: [stage]
+    category: behavior_context
+    action: keep
+    outputs: [stage]
+    transform: copy
+    on_missing: "null"
+  - inputs: [outcome]
+    category: behavior_context
+    action: keep
+    outputs: [outcome]
+    transform: copy
+    on_missing: "null"
+  - inputs: [resource_type]
+    category: behavior_context
+    action: keep
+    outputs: [resource_type]
+    transform: copy
+    on_missing: "null"
+  - inputs: [requested_records]
+    category: behavior_context
+    action: derive
+    outputs: [requested_record_count]
+    transform: nonnegative_integer
+    on_missing: "null"
+  - inputs: [completed_records]
+    category: behavior_context
+    action: derive
+    outputs: [completed_record_count]
+    transform: nonnegative_integer
+    on_missing: "null"
+  - inputs: [route_template]
+    category: behavior_context
+    action: keep
+    outputs: [route_template]
+    transform: copy
+    on_missing: "null"
+limitations:
+  - Application behavior is locally simulated and does not establish detector effectiveness or real maliciousness.
+  - Application account, device, and business policy are synthetic; research gateway authorization is not involved.
+labels: null

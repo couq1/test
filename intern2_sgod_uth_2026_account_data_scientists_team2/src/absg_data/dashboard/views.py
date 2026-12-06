@@ -7,9 +7,12 @@ panels map to EDA stages; values are formatted exactly as in the notebooks.
 from __future__ import annotations
 
 import base64
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 from absg_data.dashboard.marts import Mart
 from absg_data.eda.results import STATUS_COLORS, STATUS_LABELS, format_value
@@ -107,6 +110,14 @@ class Item:
 
 
 @dataclass(frozen=True)
+class InputResource:
+    path: str
+    role: str
+    sha256: str
+    size_bytes: int
+
+
+@dataclass(frozen=True)
 class Stage:
     panel: PanelSpec
     run_id: str
@@ -114,6 +125,8 @@ class Stage:
     population: str
     snapshot_id: str | None
     statuses: tuple[Status, ...]
+    resources: tuple[InputResource, ...]
+    withheld_item_count: int
     items: tuple[Item, ...]
 
 
@@ -156,6 +169,7 @@ class Dashboard:
     contract_version: str
     sources: tuple[Source, ...]
     excluded: tuple[dict, ...]
+    evaluability: tuple[dict[str, str], ...]
 
 
 def _rows(mart: Mart, sql: str, parameters: list[Any] | None = None) -> list[dict]:
@@ -255,6 +269,33 @@ def _figures(mart: Mart, root: Path, source: str, stage: str) -> dict[str, list[
 def _stage(mart: Mart, root: Path, source: str, panel: PanelSpec, run: dict) -> Stage:
     tables = _tables(mart, source, panel.stage)
     figures = _figures(mart, root, source, panel.stage)
+    resources: tuple[InputResource, ...] = ()
+    if panel.stage in {"B", "C"}:
+        result_path = (root / run["results_path"]).resolve()
+        if not result_path.is_relative_to(root) or sha256(result_path) != run["results_sha256"]:
+            raise ValueError("eda_result_changed:" + run["run_id"])
+        result = json.loads(result_path.read_text(encoding="utf-8"))
+        resources = tuple(
+            InputResource(
+                resource["path"],
+                resource["role"],
+                resource["sha256_measured"],
+                resource["size_bytes"],
+            )
+            for resource in result["resources"]
+        )
+    item_rows = _rows(
+        mart,
+        "SELECT * FROM eda_item WHERE source_id=? AND stage=? ORDER BY item_order",
+        [source, panel.stage],
+    )
+    withheld = [
+        i
+        for i in item_rows
+        if source == "cert_r4.2"
+        and panel.stage == "A"
+        and i["item_id"] in {"A3.5", "A3.6", "A8", "A9"}
+    ]
     items = tuple(
         Item(
             i["item_id"],
@@ -264,11 +305,8 @@ def _stage(mart: Mart, root: Path, source: str, panel: PanelSpec, run: dict) -> 
             tuple(tables.get(i["item_id"], [])),
             tuple(figures.get(i["item_id"], [])),
         )
-        for i in _rows(
-            mart,
-            "SELECT * FROM eda_item WHERE source_id=? AND stage=? ORDER BY item_order",
-            [source, panel.stage],
-        )
+        for i in item_rows
+        if i not in withheld
     )
     counts: dict[str, int] = {}
     for item in items:
@@ -280,6 +318,8 @@ def _stage(mart: Mart, root: Path, source: str, panel: PanelSpec, run: dict) -> 
         run["population"],
         run["snapshot_id"],
         tuple(_status(code, n) for code, n in counts.items()),
+        resources,
+        len(withheld),
         items,
     )
 
@@ -351,6 +391,24 @@ def build(mart: Mart, root: Path) -> Dashboard:
             )
         )
     manifest = mart.manifest
+    matrix_path = root / "research/evaluability_matrix.yaml"
+    matrix = yaml.safe_load(matrix_path.read_text(encoding="utf-8")) if matrix_path.exists() else {}
+    evaluability = tuple(
+        {
+            "hypothesis": row["id"],
+            "title": row["title"],
+            "observability": "; ".join(
+                f"{key}: {value}" for key, value in row["dimensions"]["observability"].items()
+            ),
+            "label_validity": str(row["dimensions"]["label_validity"]),
+            "time_validity": str(row["dimensions"]["time_validity"]),
+            "sample_sufficiency": str(row["dimensions"]["sample_sufficiency"]),
+            "readiness": str(row["dimensions"]["status"]),
+            "limitations": "; ".join(row["dimensions"].get("limitations", [])),
+        }
+        for row in matrix.get("hypotheses", [])
+        if row.get("dataset") in {source.source_id for source in sources}
+    )
     return Dashboard(
         mart.run_id,
         mart.manifest_sha256,
@@ -358,4 +416,5 @@ def build(mart: Mart, root: Path) -> Dashboard:
         manifest["contract"]["version"],
         tuple(sources),
         tuple(manifest["excluded"]),
+        evaluability,
     )

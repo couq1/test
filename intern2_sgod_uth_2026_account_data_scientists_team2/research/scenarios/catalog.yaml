@@ -106,6 +106,12 @@ signals:
     description: Mức nhạy cảm và bộ phận sở hữu của tài nguyên.
     source: context
 
+  - id: account_activity_shift
+    description: Thay đổi phân phối source-time của số event và độ dài khoảng hoạt động giữa hai cửa sổ development; chỉ dùng làm tín hiệu xem xét, không phải nhãn an ninh.
+    source: account_events
+    action_types: [login, logout, device_connect, device_disconnect, file_copy, email_send, web_access]
+    fields: [account_key, source_event_time, action_type]
+
 scenarios:
   - id: SC-01
     title: Chiếm phiên đã xác thực rồi yêu cầu xuất dữ liệu từ thiết bị khác
@@ -298,4 +304,26 @@ scenarios:
       distinguishing: Ticket hỗ trợ, phạm vi tài nguyên được mở và việc có xuất dữ liệu hay không.
     required_signals: [privilege_change, impersonation, export_volume, support_ticket, actor_role]
     verification: Nhật ký điều phối kịch bản của sandbox.
+    evidence_status: hypothesized
+
+  - id: SC-09
+    title: Dịch chuyển hồ sơ hoạt động theo source-time
+    threat_basis:
+      - "Bottom-up từ pattern CERT r4.2: phân phối số event và span hoạt động thay đổi giữa hai cửa sổ development."
+    actor: T3
+    attack: []
+    preconditions: Tập development có lịch sử source-time đủ dài; không suy diễn thời gian thực hay ý định.
+    sequence:
+      - {action: device_connect, stage: observed, note: Hoạt động thiết bị trong cửa sổ đầu}
+      - {action: file_copy, stage: observed, note: Hoạt động file trong cửa sổ sau; đánh giá cùng hồ sơ hoạt động của account}
+    target_action: {action: file_copy, stage: observed}
+    useful_until: Trước khi quy trình nghiệp vụ downstream xử lý hoặc phát tán file; dataset không ghi được mốc này.
+    benign_counterpart:
+      description: Thay đổi lịch làm việc, dự án, đợt sao lưu hoặc thay đổi cách sinh synthetic data làm tăng/giảm hoạt động hợp lệ.
+      sequence:
+        - {action: device_connect, stage: observed, note: Thiết bị được dùng theo nhiệm vụ hoặc lịch mới}
+        - {action: file_copy, stage: observed, note: Sao chép file phục vụ công việc đã lên lịch}
+      distinguishing: Cần ticket, lịch công việc, vai trò hiệu lực và baseline theo nhóm đồng cấp; các dữ liệu này chưa có trong event snapshot.
+    required_signals: [account_activity_shift]
+    verification: Nhật ký điều phối scenario trong sandbox; CERT development chỉ hỗ trợ định nghĩa pattern mô tả.
     evidence_status: hypothesized

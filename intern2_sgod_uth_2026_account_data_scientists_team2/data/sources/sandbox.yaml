@@ -1,0 +1,13 @@
+source_id: sandbox
+name: Local account export sandbox application
+release: 1.0.0
+provenance:
+  data_origin: sandbox_observed
+  description: Synthetic events emitted by local HTTP application endpoints.
+resources:
+- resource: app_events
+  path: sandbox_runs/sandbox-20261205T194106Z-9066e099/application/application_events.csv
+  role: source_log
+  format: csv
+  size_bytes: 3624
+  sha256: 53778ab1d349681949568a7e3aa5b6263f99d67ec0559228a26c4bc371d5d225

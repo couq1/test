@@ -1,0 +1,34 @@
+mapping_spec_version: 0.3.0
+mapping_id: cert_r4.2.email
+mapping_version: 0.1.0
+source:
+  source_id: cert_r4.2
+  release: "r4.2"
+  identity_namespace: cert_r4.2.r4.2
+  resource: email
+  reader: {format: csv, encoding: utf-8, delimiter: ',', quotechar: '"', header: true, compression: none}
+  columns: [id, date, user, pc, to, cc, bcc, from, size, attachments, content]
+  null_values: ['']
+target: {contract: contracts/account_events.odcs.yaml, version: 0.6.1, object: account_events}
+privacy_policy_version: 0.3.0
+identity: {strategy: source_key, key_fields: [id], scope_fields: []}
+time:
+  event_time: {input: null, status: unknown}
+  observed_at: {input: null, status: unknown}
+  available_at: {input: null, status: unknown}
+constants: {event_class: communication_activity, action_type: email_send, stage: observed, outcome: success}
+rules:
+- {inputs: [id], category: provenance, action: drop, outputs: [], reason: 'Source key used only for event identity.'}
+- {inputs: [date], category: behavior_context, action: keep, outputs: [source_event_time], transform: copy, on_missing: 'null'}
+- {inputs: [user], category: account_identifier, action: pseudonymize, outputs: [account_key], transform: identifier_hmac, on_missing: 'null', options: {normalization: preserve_exact}}
+- {inputs: [pc], category: device_identifier, action: pseudonymize, outputs: [device_key], transform: identifier_hmac, on_missing: 'null', options: {normalization: preserve_exact}}
+- {inputs: [to], category: account_identifier, action: drop, outputs: [], reason: 'Recipient identities are excluded; the current supported parser does not emit email recipient sets.'}
+- {inputs: [cc], category: account_identifier, action: drop, outputs: [], reason: 'Recipient identities are excluded.'}
+- {inputs: [bcc], category: account_identifier, action: drop, outputs: [], reason: 'Recipient identities are excluded.'}
+- {inputs: [from], category: account_identifier, action: drop, outputs: [], reason: 'Sender identity is excluded because user is the event account.'}
+- {inputs: [size], category: behavior_context, action: drop, outputs: [], reason: 'No byte-size contract field is declared for email_send.'}
+- {inputs: [attachments], category: behavior_context, action: drop, outputs: [], reason: 'Attachment count is not retained because no corresponding contract field is declared.'}
+- {inputs: [content], category: unstructured_content, action: drop, outputs: [], reason: 'Free-text keyword list is excluded.'}
+labels: null
+limitations:
+- Sender, recipients and email content are intentionally lost in the standardized event.

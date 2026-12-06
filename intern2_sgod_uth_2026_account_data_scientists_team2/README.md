@@ -25,6 +25,21 @@ Dashboard cần thêm nhóm `report`:
 uv sync --locked --group report                     # jinja2
 ```
 
+### Tái lập sandbox smoke tới dashboard
+
+Fixture `sandbox/scenarios.json` mô tả các hành động kiểm thử; nó không chứa log ứng dụng dựng sẵn.
+Runner khởi động ứng dụng loopback, gọi endpoint login/MFA/export, chuẩn hóa log được ứng dụng
+sinh ra bằng pipeline `events`, rồi tạo dashboard HTML từ output chuẩn hóa. Chạy từ thư mục gốc:
+
+```powershell
+uv sync --locked --only-group dev
+uv run --locked --only-group dev python sandbox/run_smoke.py
+```
+
+Run ID, kết quả kiểm tra và đường dẫn dashboard mới nhất được ghi trong
+[`reports/sandbox_smoke.md`](reports/sandbox_smoke.md). Log thô, ground truth và output nằm trong
+`data/` cục bộ và không cần đưa vào Git.
+
 CI chạy cùng lệnh kiểm thử từ thư mục gốc với `--project` trỏ tới thư mục này.
 
 ## Cấu trúc

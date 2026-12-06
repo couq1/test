@@ -379,12 +379,18 @@ def _write_tables(
     temp_dir: Path | None,
 ) -> tuple[list[dict], dict[str, int]]:
     """Check every contract rule, then write each table sorted by its key for stable files."""
+    staging_root = temp_dir or destination
+    staging_root.mkdir(parents=True, exist_ok=True)
+    staging = staging_root / "_eda_publish_staging"
+    staging.mkdir(exist_ok=True)
     connection = connect(temp_dir)
     try:
         connection.execute("SET preserve_insertion_order = true")
-        with tempfile.TemporaryDirectory(dir=destination) as staging:
-            _create_tables(connection, contract)
-            _load(connection, contract, rows, Path(staging))
+        _create_tables(connection, contract)
+        _load(connection, contract, rows, staging)
+        for path in staging.glob("*.ndjson"):
+            path.unlink()
+        staging.rmdir()
         checks: dict[str, int] = {}
         for name in _objects(contract):
             checks.update(contract_checks(connection, contract, name))
@@ -426,11 +432,15 @@ def publish(root: Path, *, temp_dir: Path | None = None) -> dict:
             rows[name].extend(values)
         inputs += [path, *figures]
         if result["stage"] in DEVELOPMENT_ROLES:
-            chain, documents = _lineage_rows(root, layout, result)
-            previous = lineage.setdefault(result["source_id"], chain)
-            if previous != chain:
-                raise ValueError("inconsistent_lineage:" + result["source_id"])
-            inputs += documents
+            # Older EDA runs pin an ingest -> curated -> preregistration chain. Newer
+            # development-only B/C runs pin immutable standardized resource files directly
+            # in ``resources`` and may not have those legacy references.
+            if {"parent", "preregistration"} <= result["references"].keys():
+                chain, documents = _lineage_rows(root, layout, result)
+                previous = lineage.setdefault(result["source_id"], chain)
+                if previous != chain:
+                    raise ValueError("inconsistent_lineage:" + result["source_id"])
+                inputs += documents
     for chain in lineage.values():
         for name, values in chain.items():
             rows[name].extend(values)

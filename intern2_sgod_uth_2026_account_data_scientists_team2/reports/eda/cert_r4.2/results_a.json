@@ -3,20 +3,20 @@
   "source_id": "cert_r4.2",
   "stage": "A",
   "run": {
-    "run_id": "cert_r4.2-A-20261204T161344Z-a37f1ea424ef",
+    "run_id": "cert_r4.2-A-20261205T164627Z-942472ded498",
     "mode": "full",
     "execution_status": "completed",
-    "started_at": "2026-12-04T16:13:44Z",
-    "finished_at": "2026-12-04T16:15:32Z",
-    "git_commit": null,
-    "git_dirty": null,
+    "started_at": "2026-12-05T16:46:27Z",
+    "finished_at": "2026-12-05T16:48:27Z",
+    "git_commit": "fa4c37df9cb2153118c0b169617c7f6da153d34e",
+    "git_dirty": true,
     "environment": {
-      "python": "3.12.0",
+      "python": "3.12.10",
       "libraries": {
-        "duckdb": "1.5.6",
+        "duckdb": "2.0.1",
         "matplotlib": "3.11.2",
         "nbformat": "5.11.1",
-        "PyYAML": "6.0.3"
+        "PyYAML": "6.0.4"
       },
       "plotting": {
         "savefig_dpi": 110
@@ -136,8 +136,7 @@
           }
         ]
       }
-    },
-    "provenance_reason": "Git không cung cấp đủ commit/trạng thái làm việc."
+    }
   },
   "scope": {
     "population": "Intake: all cert_r4.2 landing CSVs, LDAP snapshots, psychometric, and answers/insiders.csv (dataset=4.2)",
@@ -156,14 +155,14 @@
   },
   "references": {
     "template": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/_template.md",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/_template.md",
       "sha256": "525d1ceaa6cd5d8febf202d1102b3451e80b96809dfafe641dfdac0bf0f48bf4",
       "size_bytes": 73865
     },
     "code": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/01_structure_quality.ipynb",
-      "sha256": "7a0ce8ec0f3e74045cfdf46c44d4cdc9978f7c340cafbf4986555f62f4a47b78",
-      "size_bytes": 81212
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/01_structure_quality.ipynb",
+      "sha256": "5e78ae45c4aaa0ab4fe9094f7057eb78d223840949b5c5af5e35f27f9acc83c4",
+      "size_bytes": 2364814
     },
     "datasheet": {
       "path": "research/datasets/datasheets/cert_r4.2.md",
@@ -171,229 +170,229 @@
     },
     "manifest": {
       "path": "data/sources/cert_r4.2.yaml",
-      "sha256": "6d5db8cbd4f06d110af9faf8aef52a17ace9a5de48fdee30173ba93e0cb58428"
+      "sha256": "094ed3b152e1fb994c2b7afb13b42c1a0d337736cc81d9e9c1e51afad2dc5ec9"
     },
     "holdout": {
       "path": "research/holdout_rules.md",
-      "sha256": "2e2728aac2ff69bf5065cbe3cfe3c7388ef8496d848f1f788f5b58d293497e37"
+      "sha256": "d65e898e57e8850d03bdac55babc23624195659b6ddd133c3355314d2cd68cf1"
     },
     "code/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/__init__.py",
       "sha256": "74ae78c0dfba359994489e90415586b5f04ec90cf1c90c33cbfb6c4c15d071bf",
       "size_bytes": 63
     },
     "code/__main__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/__main__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/__main__.py",
       "sha256": "931ea39730e0c45b95a41b7a473638df2634f466f79f892585e658e02aeee64b",
       "size_bytes": 139
     },
     "code/cli.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/cli.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/cli.py",
       "sha256": "c7180ad785b46cb9e69452fd1a77cd0c5882e8ad51b9d0f5c997977c7b2a642d",
       "size_bytes": 2505
     },
     "code/dashboard/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/dashboard/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/__init__.py",
       "sha256": "491db6f06e320ef9e4615fd871bb050f5ae9ffbe6c20007b8ee6388014736a59",
       "size_bytes": 91
     },
     "code/dashboard/__main__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/dashboard/__main__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/__main__.py",
       "sha256": "e105cc0f5bb516c191d2898fe2e0f5db606b2aae90854151db43c6f422f6b8fa",
       "size_bytes": 1121
     },
     "code/dashboard/marts.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/dashboard/marts.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/marts.py",
       "sha256": "bb9e6db23f55397119cae10fb4e0ddf087db083998f0157a1c066a3ca4d73b1b",
       "size_bytes": 1960
     },
     "code/dashboard/render.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/dashboard/render.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/render.py",
       "sha256": "1d01a3e735a464f8cfbc0dc2faeb454fd70c5ed321d45f4ed15ecdd921ff61e4",
       "size_bytes": 710
     },
     "code/dashboard/views.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/dashboard/views.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/views.py",
       "sha256": "26b6049f14daee9c1b5b55815c5ee0accf911b710cdd69c515d90eab16f02af5",
       "size_bytes": 10379
     },
     "code/declaration.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/declaration.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/declaration.py",
       "sha256": "edcb79892afeba46d3cb11e8d6d5bd9b8cc64b29da99f03741e509ece5785e9f",
       "size_bytes": 553
     },
     "code/eda/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/eda/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/__init__.py",
       "sha256": "415226dc133d90c8bc89dbd5bdd4e92f3360567e7ad6aa0c98582f35d8d6106c",
       "size_bytes": 61
     },
     "code/eda/__main__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/eda/__main__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/__main__.py",
       "sha256": "c682d5850179937771358e0d6c548e439592f9c3a5233d02adf0daefdfae1b19",
       "size_bytes": 624
     },
     "code/eda/plots.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/eda/plots.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/plots.py",
       "sha256": "13fafa3a429b3592e00d001b8ce9cfaf86fff45a05183fb47a1f108ede280bd9",
       "size_bytes": 17946
     },
     "code/eda/results.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/eda/results.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/results.py",
       "sha256": "c98b897ce3c39a6e8d2e167fb3e4c0a352caaa50589704f597edeab27c688e39",
       "size_bytes": 62074
     },
     "code/eda/tables.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/eda/tables.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/tables.py",
       "sha256": "06ec6795e7f07f2697cff25c26f4c086fb9c95ea48ee58567a35a7f4182c5f4f",
       "size_bytes": 8449
     },
     "code/infrastructure/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/infrastructure/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/infrastructure/__init__.py",
       "sha256": "625a426cfb7f318471e57882d60c44f512a0c429582e911ab325b4da23d8eaa1",
       "size_bytes": 62
     },
     "code/infrastructure/configuration.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/infrastructure/configuration.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/infrastructure/configuration.py",
       "sha256": "bf62365ecc42710b32f201b307bcf06137943bde06958d041aa0dfc2a681c6ac",
       "size_bytes": 886
     },
     "code/infrastructure/database.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/infrastructure/database.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/infrastructure/database.py",
       "sha256": "525b7ed9fd8354359197aad0d1c174a39d88d817e983d8c2dd921c9479584d81",
       "size_bytes": 1216
     },
     "code/ingestion/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/ingestion/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/__init__.py",
       "sha256": "5bd18d81c514ef059148aa2f8f2d0aa09e9e77a46b657df9f01e9d7e5845d1c9",
       "size_bytes": 63
     },
     "code/ingestion/contract_checks.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/ingestion/contract_checks.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/contract_checks.py",
       "sha256": "513958d9cbce31f626f02beb2b05c995d67301af904e486d548f4627a8dd1d81",
       "size_bytes": 4652
     },
     "code/ingestion/mapping.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/ingestion/mapping.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/mapping.py",
       "sha256": "ae04ea5b69bf83998696a2c4e51f9a8d9d32041097a74115df66be813ef0e871",
       "size_bytes": 15020
     },
     "code/ingestion/readers.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/ingestion/readers.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/readers.py",
       "sha256": "ee70fddb6ca0677bf1f5c210ba67c7021311a6f831bda3537c84f601511aa7e1",
       "size_bytes": 8714
     },
     "code/ingestion/specifications.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/ingestion/specifications.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/specifications.py",
       "sha256": "7543227a75f090eca9012d9db8f994e13406e6450abb977a6679855049028822",
       "size_bytes": 782
     },
     "code/ingestion/timestamps.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/ingestion/timestamps.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/timestamps.py",
       "sha256": "c21eaaed5a2ed074c9fa3d64e91dc91c2d966fd6d8001c22acfcfb023a5582b0",
       "size_bytes": 6166
     },
     "code/ingestion/validation.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/ingestion/validation.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/validation.py",
       "sha256": "dc4a2efbb58adaed096d1333bcc9a3cb62845a00c9ebaff10a894ea5d51c9a65",
       "size_bytes": 1226
     },
     "code/jobs/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/jobs/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/__init__.py",
       "sha256": "80d621230ff72ec95a3fa82f3fbf02a43617db4a2d5fb1301e0b08ed9490c2c7",
       "size_bytes": 84
     },
     "code/jobs/batch_run.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/jobs/batch_run.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/batch_run.py",
       "sha256": "f5a53250655db941ee8d5a6af3180ad425c23efc195f5c41cdcdbd01e86c658f",
       "size_bytes": 18706
     },
     "code/jobs/batches.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/jobs/batches.py",
-      "sha256": "f3d142ddab5ad33224292d73922d1c830bb1e7ced1808da54dabf70aa2193fc1",
-      "size_bytes": 14881
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/batches.py",
+      "sha256": "79e0a34a4dcae24da492d3ff029096b011d02d237cc5d2a464a1fa3edb6822b3",
+      "size_bytes": 16143
     },
     "code/jobs/ingest.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/jobs/ingest.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/ingest.py",
       "sha256": "c39f635ec7e7d71fe8b3d98e8bfeee9fca2f5b981d9ccd1ac3188c019b742ea8",
       "size_bytes": 9940
     },
     "code/jobs/publish.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/jobs/publish.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/publish.py",
       "sha256": "0b389b1ba98b5ef0a21fda1d5d2098d2c04504612e0837df83896169fc6f928c",
       "size_bytes": 20198
     },
     "code/jobs/snapshot_checks.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/jobs/snapshot_checks.py",
-      "sha256": "83b8feb454ceb43b1451a6dcc4b4ea6745759885adb1dc9307dc20011665e1e2",
-      "size_bytes": 5173
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/snapshot_checks.py",
+      "sha256": "6a8cf0dc043063c17b5f6e74eeddb64d9c5750aa1317834727f61166fbc8d434",
+      "size_bytes": 5271
     },
     "code/research/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/research/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/__init__.py",
       "sha256": "a27e82718a007a198b52cf69a35f1d53ff9d5c76dee6907d6504bf310585323d",
       "size_bytes": 71
     },
     "code/research/__main__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/research/__main__.py",
-      "sha256": "6de699def58f1d2de142e8fa9d22458f68223fb23ff1a202858fe0bcabc4a408",
-      "size_bytes": 1323
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/__main__.py",
+      "sha256": "ff373a293b32fd7507045882c477cb5f3ff11158e0a3f4c6230003653452e5d8",
+      "size_bytes": 1576
     },
     "code/research/annotations.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/research/annotations.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/annotations.py",
       "sha256": "7566c4696a737d67fa864c2f0451fd6e14b890a02ac5f220a3534bfc49e96d9a",
       "size_bytes": 10347
     },
     "code/research/feature_validation.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/research/feature_validation.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/feature_validation.py",
       "sha256": "705670737a11a55334c072b66d118a65004d479edeeb278841f1a1fda85a7b0c",
       "size_bytes": 7567
     },
     "code/research/features.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/research/features.py",
-      "sha256": "c499eda1ee9ef7124572a3f7bdc9bb6e41d3e7f2b2ab3b72bf52fc0dbb5ad36d",
-      "size_bytes": 9007
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/features.py",
+      "sha256": "f8c5737c092171890d593a71a5e201c5da0ee33af6918209e981a180a0e9c6f7",
+      "size_bytes": 9087
     },
     "code/research/intake_checks.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/research/intake_checks.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/intake_checks.py",
       "sha256": "cce0a0de4a6c9e7e7bdd6a4fc9f8d0fc73dc2735cd404c3dbda5901afd8767b3",
       "size_bytes": 7629
     },
     "code/research/preparation.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/research/preparation.py",
-      "sha256": "e5d065e4405ac77cb7a2b0ca1c1049b881ecde34865de80633271e24f3c2dd77",
-      "size_bytes": 12520
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/preparation.py",
+      "sha256": "d3eb09e6b5ce421795272b4b6fcdc090178d275a0f274b8911bf2034fc111438",
+      "size_bytes": 12891
     },
     "code/research/specifications.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/research/specifications.py",
-      "sha256": "14ddf37cfc48de813da48f270b7a4648c67e0070018b06c9a3c4de33631019d9",
-      "size_bytes": 3758
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/specifications.py",
+      "sha256": "7e64741e50e05d4274f399ff06f9dae8273d35867f1373937791da6811880ad0",
+      "size_bytes": 4276
     },
     "code/research/splitting.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/research/splitting.py",
-      "sha256": "306bb8b7c48105479acd5e25556a54c8e76fbf62f07e0482a1018eb916a55b1c",
-      "size_bytes": 10763
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/splitting.py",
+      "sha256": "39591104932c7e9762f9eedb70bf61e5793324c48984ede616d5d2433a4e03bb",
+      "size_bytes": 17456
     },
     "code/storage/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/storage/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/__init__.py",
       "sha256": "d851fb113a7eca91286bdcf2ae6853ad20ba5d3bac8496e0d96a5fb2ba19fb5f",
       "size_bytes": 69
     },
     "code/storage/files.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/storage/files.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/files.py",
       "sha256": "ed449147ec10ae1b799a046798d8846eb22c0c30730a30deab56cc2ccad39044",
       "size_bytes": 2895
     },
     "code/storage/layout.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/storage/layout.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/layout.py",
       "sha256": "fe1841cbe5c19bd600698f68c4b8a6a664db6a4d50e1ebbafaacd42dc223f8ed",
       "size_bytes": 2261
     },
     "code/storage/provenance.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/storage/provenance.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/provenance.py",
       "sha256": "04d1ea1b13abc8a884c108475af1cd1902035f1f9d68e98ba8b3d05ae5a55c6b",
       "size_bytes": 6473
     },
     "code/storage/snapshots.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/code/storage/snapshots.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/snapshots.py",
       "sha256": "212af23ee3f4b7c321b9dad0e68d3ce48b5a093bcc42e8e327da791d9a4e55d1",
       "size_bytes": 11483
     }
@@ -1123,7 +1122,7 @@
             {
               "resource_id": "logon",
               "cache_path": "data/cache/cert_r4.2/full/logon.parquet",
-              "size_bytes": 18848746,
+              "size_bytes": 18844840,
               "rows": 854859,
               "status": "pass",
               "reason": null
@@ -1131,7 +1130,7 @@
             {
               "resource_id": "device",
               "cache_path": "data/cache/cert_r4.2/full/device.parquet",
-              "size_bytes": 10490019,
+              "size_bytes": 10490031,
               "rows": 405380,
               "status": "pass",
               "reason": null
@@ -1139,7 +1138,7 @@
             {
               "resource_id": "file",
               "cache_path": "data/cache/cert_r4.2/full/file.parquet",
-              "size_bytes": 73119440,
+              "size_bytes": 73119784,
               "rows": 445581,
               "status": "pass",
               "reason": null
@@ -1147,7 +1146,7 @@
             {
               "resource_id": "email",
               "cache_path": "data/cache/cert_r4.2/full/email.parquet",
-              "size_bytes": 467432920,
+              "size_bytes": 467436418,
               "rows": 2629979,
               "status": "pass",
               "reason": null
@@ -1155,7 +1154,7 @@
             {
               "resource_id": "http",
               "cache_path": "data/cache/cert_r4.2/full/http.parquet",
-              "size_bytes": 4687082724,
+              "size_bytes": 4687104207,
               "rows": 28434423,
               "status": "pass",
               "reason": null
@@ -1163,7 +1162,7 @@
             {
               "resource_id": "psychometric",
               "cache_path": "data/cache/cert_r4.2/full/psychometric.parquet",
-              "size_bytes": 23265,
+              "size_bytes": 23372,
               "rows": 1000,
               "status": "pass",
               "reason": null
@@ -1171,7 +1170,7 @@
             {
               "resource_id": "ldap",
               "cache_path": "data/cache/cert_r4.2/full/ldap.parquet",
-              "size_bytes": 114560,
+              "size_bytes": 114556,
               "rows": 16743,
               "status": "pass",
               "reason": null
@@ -1179,7 +1178,7 @@
             {
               "resource_id": "insiders",
               "cache_path": "data/cache/cert_r4.2/full/insiders.parquet",
-              "size_bytes": 6557,
+              "size_bytes": 6634,
               "rows": 191,
               "status": "pass",
               "reason": null
@@ -14380,13 +14379,13 @@
               "reason": null
             },
             {
-              "role": "Manager",
+              "role": "ComputerProgrammer",
               "users": 24,
               "status": "pass",
               "reason": null
             },
             {
-              "role": "ComputerProgrammer",
+              "role": "Manager",
               "users": 24,
               "status": "pass",
               "reason": null
@@ -14434,7 +14433,7 @@
               "reason": null
             },
             {
-              "role": "ChiefEngineer",
+              "role": "IndustrialEngineer",
               "users": 7,
               "status": "pass",
               "reason": null
@@ -14446,13 +14445,13 @@
               "reason": null
             },
             {
-              "role": "IndustrialEngineer",
+              "role": "ChiefEngineer",
               "users": 7,
               "status": "pass",
               "reason": null
             },
             {
-              "role": "LabManager",
+              "role": "AssemblySupervisor",
               "users": 6,
               "status": "pass",
               "reason": null
@@ -14464,13 +14463,13 @@
               "reason": null
             },
             {
-              "role": "AssemblySupervisor",
+              "role": "LabManager",
               "users": 6,
               "status": "pass",
               "reason": null
             },
             {
-              "role": "FieldServiceEngineer",
+              "role": "PurchasingClerk",
               "users": 5,
               "status": "pass",
               "reason": null
@@ -14482,26 +14481,8 @@
               "reason": null
             },
             {
-              "role": "PurchasingClerk",
+              "role": "FieldServiceEngineer",
               "users": 5,
-              "status": "pass",
-              "reason": null
-            },
-            {
-              "role": "NursePractitioner",
-              "users": 3,
-              "status": "pass",
-              "reason": null
-            },
-            {
-              "role": "Engineer",
-              "users": 3,
-              "status": "pass",
-              "reason": null
-            },
-            {
-              "role": "Accountant",
-              "users": 3,
               "status": "pass",
               "reason": null
             },
@@ -14518,6 +14499,30 @@
               "reason": null
             },
             {
+              "role": "NursePractitioner",
+              "users": 3,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "role": "Accountant",
+              "users": 3,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "role": "Engineer",
+              "users": 3,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "role": "ComputerTrainer",
+              "users": 2,
+              "status": "pass",
+              "reason": null
+            },
+            {
               "role": "ManagementTrainer",
               "users": 2,
               "status": "pass",
@@ -14530,19 +14535,13 @@
               "reason": null
             },
             {
-              "role": "ComputerTrainer",
-              "users": 2,
-              "status": "pass",
-              "reason": null
-            },
-            {
-              "role": "President",
+              "role": "TechnicalTrainer",
               "users": 1,
               "status": "pass",
               "reason": null
             },
             {
-              "role": "AdministrativeStaff",
+              "role": "Nurse",
               "users": 1,
               "status": "pass",
               "reason": null
@@ -14554,13 +14553,13 @@
               "reason": null
             },
             {
-              "role": "TechnicalTrainer",
+              "role": "AdministrativeStaff",
               "users": 1,
               "status": "pass",
               "reason": null
             },
             {
-              "role": "Nurse",
+              "role": "President",
               "users": 1,
               "status": "pass",
               "reason": null
@@ -41260,7 +41259,7 @@
     {
       "artifact_id": "fig_A2_3_category_tokens",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/A2.3_category_tokens.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A2.3_category_tokens.png",
       "item_ids": [
         "A2.3"
       ],
@@ -41291,7 +41290,7 @@
     {
       "artifact_id": "fig_A2_6_email_size_hist",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/A2.6_email_size_hist.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A2.6_email_size_hist.png",
       "item_ids": [
         "A2.6"
       ],
@@ -41330,7 +41329,7 @@
     {
       "artifact_id": "fig_A3_6_account_volume",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/A3.6_account_volume.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A3.6_account_volume.png",
       "item_ids": [
         "A3.6"
       ],
@@ -41361,7 +41360,7 @@
     {
       "artifact_id": "fig_A4_1_missing_rates",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/A4.1_missing_rates.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A4.1_missing_rates.png",
       "item_ids": [
         "A4.1"
       ],
@@ -41392,7 +41391,7 @@
     {
       "artifact_id": "fig_A4_2_missing_patterns",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/A4.2_missing_patterns.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A4.2_missing_patterns.png",
       "item_ids": [
         "A4.2"
       ],
@@ -41423,7 +41422,7 @@
     {
       "artifact_id": "fig_A7_1_daily_volume",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/A7.1_daily_volume.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A7.1_daily_volume.png",
       "item_ids": [
         "A7.1"
       ],
@@ -41454,7 +41453,7 @@
     {
       "artifact_id": "fig_A7_3_weekly_missing_heatmap",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/A7.3_weekly_missing_heatmap.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A7.3_weekly_missing_heatmap.png",
       "item_ids": [
         "A7.3"
       ],
@@ -41485,7 +41484,7 @@
     {
       "artifact_id": "fig_A7_6_weekly_stability",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261204T161344Z-a37f1ea424ef/A7.6_weekly_stability.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A7.6_weekly_stability.png",
       "item_ids": [
         "A7.6"
       ],

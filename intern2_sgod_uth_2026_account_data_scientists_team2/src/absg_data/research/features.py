@@ -66,7 +66,13 @@ def write_dictionary(spec_path: Path, destination: Path) -> None:
     destination.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
-def attach_events(connection, paths: list[Path], time_format: str) -> None:
+def attach_events(
+    connection,
+    paths: list[Path],
+    time_format: str,
+    *,
+    require_all_times: bool = True,
+) -> None:
     if not paths or len(set(paths)) != len(paths):
         raise ValueError("invalid_event_file_inventory")
     files = "[" + ",".join(literal(str(p)) for p in paths) + "]"
@@ -86,7 +92,7 @@ def attach_events(connection, paths: list[Path], time_format: str) -> None:
     invalid = fetch_required_row(
         connection.execute("SELECT count(*) FROM events_input WHERE _ts IS NULL")
     )[0]
-    if invalid:
+    if invalid and require_all_times:
         raise ValueError("source_time_unusable_for_history")
     connection.execute(
         "CREATE VIEW events AS SELECT *, row_number() OVER (ORDER BY "

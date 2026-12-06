@@ -48,9 +48,16 @@ def _columns(connection: DuckDBPyConnection, relation: str) -> list[str]:
     return [row[0] for row in connection.execute(f"DESCRIBE SELECT * FROM {relation}").fetchall()]
 
 
-def curate(root: Path, source: str, run_id: str, temp_dir: Path) -> dict:
+def curate(
+    root: Path,
+    source: str,
+    run_id: str,
+    temp_dir: Path,
+    *,
+    snapshot_manifest: Path | None = None,
+) -> dict:
     root = root.resolve()
-    manifest, manifest_path = resolve_snapshot(root, source)
+    manifest, manifest_path = resolve_snapshot(root, source, snapshot_manifest)
     rules = load_split(root / SPLIT_RULES, source)
     if config_hash(rules) != manifest.get("rule_sha256"):
         raise ValueError("curated_split_rule_mismatch")
@@ -69,7 +76,14 @@ def curate(root: Path, source: str, run_id: str, temp_dir: Path) -> dict:
         with connect(
             scratch / "spill", memory=DEFAULT_MEMORY, database=str(scratch / "work.duckdb")
         ) as connection:
-            attach_events(connection, files, rules["time_format"])
+            # Curated must preserve and count events with unknown or missing source time.
+            # Feature replay remains strict because its causal ordering depends on time.
+            attach_events(
+                connection,
+                files,
+                rules["time_format"],
+                require_all_times=False,
+            )
             n, accounts, missing_accounts, time_failures = fetch_required_row(
                 connection.execute(
                     "SELECT count(*),count(DISTINCT account_key),"

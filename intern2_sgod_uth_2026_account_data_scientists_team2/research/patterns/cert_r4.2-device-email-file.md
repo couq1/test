@@ -1,0 +1,21 @@
+# Pattern: device and file activity concentration
+
+- Status: hypothesized
+- Evidence source: CERT r4.2 datasheet and holdout definitions; no behavior finding used to create this pattern.
+- Observable behavior:
+  - Device connect/disconnect activity.
+  - File copy activity.
+  - Email send activity.
+  - Logon/logoff history.
+- Repeatability: requires EDA B measured frequency and stability.
+- Benign counterpart:
+  - Normal high device or file activity by a role or task.
+  - Scheduled work or data transfer.
+- Definition:
+  - Count device and file events in source-time replay only.
+  - Do not infer intent from a single event.
+  - Do not treat unmatched answer-key activity as benign.
+- Limitations:
+  - CERT scenarios are synthetic and densely injected.
+  - No real-world role task or legitimate ticket context.
+  - Timestamp has no timezone or availability evidence.

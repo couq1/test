@@ -1,0 +1,13 @@
+{
+  "logon": {
+    "Logon": ["authentication", "login", "observed", "success"],
+    "Logoff": ["session_activity", "logout", "observed", "success"]
+  },
+  "device": {
+    "Connect": ["device_activity", "device_connect", "observed", "success"],
+    "Disconnect": ["device_activity", "device_disconnect", "observed", "success"]
+  },
+  "file": ["resource_activity", "file_copy", "observed", "success"],
+  "email": ["communication_activity", "email_send", "observed", "success"],
+  "http": ["web_activity", "web_access", "observed", "success"]
+}

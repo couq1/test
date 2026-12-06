@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Synthetic HTTP scenario fixture for the local sandbox application; this contains actions, not prebuilt application logs.",
+  "scenarios": [
+    {
+      "scenario": "suspicious_candidate",
+      "username": "sandbox_case_user",
+      "device_id": "device_case_01",
+      "requested_records": 500,
+      "expected_export_status": "denied"
+    },
+    {
+      "scenario": "valid_control",
+      "username": "sandbox_control_user",
+      "device_id": "device_control_01",
+      "requested_records": 20,
+      "expected_export_status": "completed"
+    }
+  ]
+}

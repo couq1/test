@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+source_scope: [cert_r4.2]
+hypotheses:
+  - id: H1
+    title: Chuỗi dấu hiệu xác thực, phiên, thiết bị và dữ liệu xuất
+    dataset: cert_r4.2
+    readiness: Conditional
+    dimensions:
+      observability:
+        record_completeness: partial
+        field_completeness: partial
+        timeliness: unknown
+        consistency: conditional
+        retention: simulated_full_period
+      label_validity: not_evaluated_no_development_annotations
+      time_validity: simulated_source_time_only
+      sample_sufficiency: not_assessed_without_safe_development_label_linkage
+      status: Conditional
+      limitations:
+        - No independent verified real-world incident.
+        - No authentication failure, MFA or IP evidence.
+        - All post-login export and session stages are incomplete.
+  - id: H2
+    title: Password spray and failure pattern
+    dataset: cert_r4.2
+    readiness: Not Evaluable
+    dimensions:
+      observability:
+        record_completeness: missing
+        field_completeness: missing
+        timeliness: unknown
+        consistency: not_applicable
+        retention: not_applicable
+      label_validity: no_login_failure_labels
+      time_validity: unknown
+      sample_sufficiency: insufficient
+      status: Not Evaluable
+      limitations:
+        - CERT r4.2 has no failure-login or network-source IP evidence.
+  - id: H3
+    title: Internal-user role, task and peer history
+    dataset: cert_r4.2
+    readiness: Conditional
+    dimensions:
+      observability:
+        record_completeness: partial
+        field_completeness: LDAP_and_role_context_partially_observed
+        timeliness: unknown
+        consistency: conditional
+        retention: simulated_full_period
+      label_validity: not_evaluated_no_development_annotations
+      time_validity: simulated_source_time_only
+      sample_sufficiency: not_assessed_without_safe_development_label_linkage
+      status: Conditional
+      limitations:
+        - LDAP and psychometric role context require separate mapping and validity checks.
+        - No verified benign counterpart or real operational false-positive exposure.
+        - No development annotation is linked; label comparison and scenario-unit counts remain unmeasured.

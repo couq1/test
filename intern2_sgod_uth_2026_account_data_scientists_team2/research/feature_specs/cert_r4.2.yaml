@@ -1,0 +1,66 @@
+schema_version: 1.0.0
+version: 0.2.0
+source_scope: [cert_r4.2]
+resource_scope: event_logs
+selection_status: Candidates declared before CERT behavior profiling; no label or detector selection
+grain: standardized_event
+history_scope: All earlier standardized events of the same account
+time_assumption: Simulated source time; timezone and availability unknown
+availability_assumption: Source-time replay only
+ordering: [source_event_time, physical source order within pinned manifest files]
+numeric_comparison:
+  absolute_tolerance: 1.0e-12
+  relative_tolerance: 1.0e-10
+features:
+  - id: prior_event_count
+    operation: history_count
+    grain: standardized_event
+    warmup: 0
+    output_type: integer
+    description: Số sự kiện CERT có thời gian nguồn nhỏ hơn lần chấm của cùng tài khoản.
+    basis: B1.3
+    cutoff: strictly_earlier_source_time
+    missing: null_with_explicit_status
+    required_fields: [account_key, source_event_time]
+  - id: device_distinct_prev10
+    operation: distinct_previous
+    grain: standardized_event
+    input: device_key
+    window_events: 10
+    warmup: 10
+    output_type: integer
+    description: Số máy khác nhau trong 10 event trước; không ghi nhận máy mới nếu thiếu khóa.
+    basis: B2
+    cutoff: strictly_earlier_source_time
+    missing: null_with_explicit_status
+    required_fields: [account_key, source_event_time, device_key]
+  - id: device_new_to_account
+    operation: new_value
+    grain: standardized_event
+    input: device_key
+    warmup: 10
+    output_type: integer
+    description: Máy hiện tại chưa xuất hiện trong lịch sử source-time trước lần chấm.
+    basis: B2
+    cutoff: strictly_earlier_source_time
+    missing: null_with_explicit_status
+    required_fields: [account_key, source_event_time, device_key]
+  - id: file_copy_fraction_prev10
+    operation: ratio_previous
+    grain: standardized_event
+    warmup: 10
+    output_type: number
+    input: action_type
+    window_events: 10
+    known_values: [login, logout, device_connect, device_disconnect, file_copy, email_send, web_access]
+    numerator_values: [file_copy]
+    description: Tỉ lệ event file_copy trong 10 event có action_type được nhận biết trước lần chấm.
+    basis: B2
+    cutoff: strictly_earlier_source_time
+    missing: null_with_explicit_status
+    required_fields: [account_key, source_event_time, action_type]
+limitations:
+  - Timestamps are simulated and no timezone or available_at evidence exists.
+  - Device and account identities are pseudonyms only after ingest.
+  - Answer-key membership is never a feature.
+  - Psychometric fields and free-text content are excluded.

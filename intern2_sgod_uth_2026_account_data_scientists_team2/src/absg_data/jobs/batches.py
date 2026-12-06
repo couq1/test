@@ -11,7 +11,8 @@ from time import perf_counter
 from duckdb import DuckDBPyConnection
 
 from absg_data.infrastructure.database import fetch_required_row, ident, literal
-from absg_data.ingestion.readers import load_inventory, load_resource
+from absg_data.ingestion.readers import load_csv, load_inventory, load_resource
+from absg_data.ingestion.mapping import manifest_resource
 from absg_data.ingestion.specifications import SourceSpec
 from absg_data.ingestion.validation import schema_conditions as _schema_conditions
 from absg_data.research import annotations as labels
@@ -96,13 +97,41 @@ def _prepare_source(
         return {}, [], [], scoped
     label_refs = labels.register_label_resources(connection, layout, declaration)
     config = declaration.split_config
-    label_relation = (
-        labels.label_relation_name(config["label"]["resource"])
-        if config["label"]["kind"] == "resource"
-        else None
-    )
+    label_relation = None
+    if config["label"]["kind"] == "resource":
+        label_relation = labels.label_relation_name(config["label"]["resource"])
+    elif config["label"]["kind"] == "unit":
+        label = config["label"]
+        resource = manifest_resource(declaration.source_manifest, label["resource"])
+        path = layout.inputs / resource["path"]
+        if sha256(path) != resource["sha256"] or path.stat().st_size != resource["size_bytes"]:
+            raise ValueError("label_fingerprint_mismatch")
+        label_relation = labels.label_relation_name(label["resource"])
+        rejected = load_csv(
+            connection,
+            label_relation,
+            path,
+            label["reader"],
+            label["columns"],
+            f"label_rejects_{label['resource']}",
+            temporary=True,
+        )
+        if rejected:
+            raise ValueError("malformed_label_record")
+        label_refs.append(
+            {
+                "resource": label["resource"],
+                "path": resource["path"],
+                "sha256": resource["sha256"],
+                "size_bytes": resource["size_bytes"],
+            }
+        )
     measured = measure_split(connection, "source_rows", config, label_relation)
-    time = time_sql(ident(config["time_field"]), config["time_format"])
+    time = (
+        "TRUE"
+        if config["label"]["kind"] == "unit"
+        else time_sql(ident(config["time_field"]), config["time_format"])
+    )
     connection.execute(
         "CREATE VIEW scoped_rows AS SELECT * FROM source_rows WHERE "
         + scope_sql(config, measured, time)
@@ -148,7 +177,11 @@ def _transform_batch(
     partition = "'events'"
     if isinstance(declaration, ResearchSpec):
         config = declaration.split_config
-        time = time_sql(ident(config["time_field"]), config["time_format"])
+        time = (
+            "TRUE"
+            if config.get("label", {}).get("kind") == "unit"
+            else time_sql(ident(config["time_field"]), config["time_format"])
+        )
         partition = side_sql(config, measured, time)
     properties = declaration.event_contract["schema"][0]["properties"]
     conditions = [condition for prop in properties for condition in _schema_conditions(prop)]

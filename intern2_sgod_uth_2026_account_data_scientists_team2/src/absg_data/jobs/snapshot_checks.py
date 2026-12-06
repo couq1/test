@@ -101,6 +101,8 @@ def _development_cv_boundaries(
     """Block boundaries of holdout_rules 2.3 over accepted development events, in source order."""
     if not isinstance(declaration, ResearchSpec):
         raise ValueError("research_snapshot_required")
+    if declaration.split_config.get("label", {}).get("kind") == "unit":
+        return [None] * 5
     development = [
         a for a in artifacts if a["partition"] == "development" and a["role"] == "standardized"
     ]

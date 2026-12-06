@@ -1,0 +1,29 @@
+mapping_spec_version: 0.3.0
+mapping_id: cert_r4.2.http
+mapping_version: 0.1.0
+source:
+  source_id: cert_r4.2
+  release: "r4.2"
+  identity_namespace: cert_r4.2.r4.2
+  resource: http
+  reader: {format: csv, encoding: utf-8, delimiter: ',', quotechar: '"', header: true, compression: none}
+  columns: [id, date, user, pc, url, content]
+  null_values: ['']
+target: {contract: contracts/account_events.odcs.yaml, version: 0.6.1, object: account_events}
+privacy_policy_version: 0.3.0
+identity: {strategy: source_key, key_fields: [id], scope_fields: []}
+time:
+  event_time: {input: null, status: unknown}
+  observed_at: {input: null, status: unknown}
+  available_at: {input: null, status: unknown}
+constants: {event_class: web_activity, action_type: web_access, stage: observed, outcome: success}
+rules:
+- {inputs: [id], category: provenance, action: drop, outputs: [], reason: 'Source key used only for event identity.'}
+- {inputs: [date], category: behavior_context, action: keep, outputs: [source_event_time], transform: copy, on_missing: 'null'}
+- {inputs: [user], category: account_identifier, action: pseudonymize, outputs: [account_key], transform: identifier_hmac, on_missing: 'null', options: {normalization: preserve_exact}}
+- {inputs: [pc], category: device_identifier, action: pseudonymize, outputs: [device_key], transform: identifier_hmac, on_missing: 'null', options: {normalization: preserve_exact}}
+- {inputs: [url], category: unstructured_content, action: drop, outputs: [], reason: 'Full URL and path are excluded; the datasheet warns many domains are synthetic.'}
+- {inputs: [content], category: unstructured_content, action: drop, outputs: [], reason: 'Web keyword content is excluded.'}
+labels: null
+limitations:
+- Web URL and content are intentionally not retained for this minimal event mapping.

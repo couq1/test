@@ -58,6 +58,18 @@ _V110_KEYS = {
     "minimum_positive_accounts",
     "dominant_fraction",
 }
+_V120_KEYS = {
+    "schema_version",
+    "source_id",
+    "method",
+    "resource",
+    "account_field",
+    "labels",
+    "fraction",
+    "strata",
+    "minimum_positive_accounts",
+    "dominant_fraction",
+}
 
 
 def _blocks(path: Path, source_id: str) -> list[dict]:
@@ -127,12 +139,48 @@ def _normalize_v110(raw: dict) -> dict:
     }
 
 
+def _normalize_v120(raw: dict) -> dict:
+    if set(raw) != _V120_KEYS or raw["method"] != "unit":
+        raise ValueError("invalid_split_configuration")
+    labels = raw["labels"]
+    if not isinstance(labels, dict):
+        raise ValueError("invalid_split_configuration")
+    if set(labels) != {
+        "label_id",
+        "resource",
+        "account_column",
+        "release_column",
+        "scenario_column",
+        "release_token",
+        "reader",
+        "columns",
+    }:
+        raise ValueError("invalid_split_configuration")
+    if raw["strata"] != ["1", "2", "3", "none"]:
+        raise ValueError("invalid_split_strata")
+    return {
+        "source_id": raw["source_id"],
+        "method": "unit",
+        "resource": raw["resource"],
+        "time_field": None,
+        "time_format": None,
+        "order_field": None,
+        "account_field": raw["account_field"],
+        "label": {"kind": "unit", **labels},
+        "fraction": raw["fraction"],
+        "scope_end": None,
+        "minimum_positive_accounts": raw["minimum_positive_accounts"],
+        "dominant_fraction": raw["dominant_fraction"],
+        "strata": raw["strata"],
+    }
+
+
 def load_split(path: Path, source_id: str) -> dict:
     candidates = _blocks(path, source_id)
     if len(candidates) != 1:
         raise ValueError("unsupported_split_configuration")
     raw = candidates[0]
-    normalize = {"1.0.0": _normalize_v100, "1.1.0": _normalize_v110}.get(
+    normalize = {"1.0.0": _normalize_v100, "1.1.0": _normalize_v110, "1.2.0": _normalize_v120}.get(
         str(raw.get("schema_version"))
     )
     if normalize is None:
@@ -169,12 +217,21 @@ def time_value_sql(value: Any, time_format: str) -> str:
 
 def scope_sql(config: dict, measured: dict, time: str) -> str:
     """Predicate of the evaluation scope: everything, or up to the measured scope end."""
+    if config.get("label", {}).get("kind") == "unit":
+        return "TRUE"
     if measured.get("T_end") is None:
         return "TRUE"
     return f"{time}<={time_value_sql(measured['T_end'], config['time_format'])}"
 
 
 def side_sql(config: dict, measured: dict, time: str) -> str:
+    if config.get("label", {}).get("kind") == "unit":
+        account = ident(config["account_field"])
+        return (
+            "CASE WHEN EXISTS (SELECT 1 FROM split_membership m "
+            f"WHERE m.account=scoped_rows.{account} AND m.side='holdout') "
+            "THEN 'holdout' ELSE 'development' END"
+        )
     return (
         f"CASE WHEN {time}<={time_value_sql(measured['T'], config['time_format'])} "
         "THEN 'development' ELSE 'holdout' END"
@@ -189,6 +246,45 @@ def create_split_views(
     connection: DuckDBPyConnection, relation: str, config: dict, label_relation: str | None
 ) -> None:
     """Views `split_events` (ts, account, source_order, rn) and `split_positives`."""
+    if config["label"]["kind"] == "unit":
+        account = ident(config["account_field"])
+        connection.execute(
+            f"CREATE OR REPLACE TEMP VIEW split_events AS "
+            f"SELECT {account} AS account, rn AS source_order, rn "
+            f"FROM {ident(relation)}"
+        )
+        if label_relation is None:
+            raise ValueError("split_label_resource_missing")
+        label = config["label"]
+        release = ident(label["release_column"])
+        scenario = ident(label["scenario_column"])
+        label_account = ident(label["account_column"])
+        release_token = literal(label["release_token"])
+        connection.execute(
+            f"CREATE OR REPLACE TEMP VIEW split_positives AS "
+            f"SELECT {label_account} AS account, CAST({scenario} AS VARCHAR) AS scenario "
+            f"FROM {ident(label_relation)} "
+            f"WHERE CAST({release} AS VARCHAR)={release_token}"
+        )
+        connection.execute(
+            "CREATE OR REPLACE TEMP TABLE unit_accounts AS "
+            "SELECT e.account, "
+            "CASE WHEN EXISTS (SELECT 1 FROM split_positives p WHERE p.account=e.account) "
+            "THEN COALESCE((SELECT min(p.scenario) FROM split_positives p "
+            "WHERE p.account=e.account), 'none') ELSE 'none' END AS stratum "
+            f"FROM (SELECT DISTINCT {account} AS account FROM {ident(relation)} WHERE {account} IS NOT NULL) e"
+        )
+        connection.execute(
+            "CREATE OR REPLACE TEMP TABLE split_membership AS "
+            "SELECT account,stratum, "
+            "CASE WHEN row_number() OVER (PARTITION BY stratum ORDER BY "
+            "lower(sha256(CAST('absg-holdout-v1|' || ? || '|' || account AS VARCHAR)))) <= "
+            "floor((3.0 * count(*) OVER (PARTITION BY stratum) + 5.0) / 10.0) "
+            "THEN 'holdout' ELSE 'development' END AS side "
+            "FROM unit_accounts",
+            [config["source_id"]],
+        )
+        return
     time = time_sql(ident(config["time_field"]), config["time_format"])
     order = f"try_cast({ident(config['order_field'])} AS BIGINT)" if config["order_field"] else "rn"
     connection.execute(
@@ -222,6 +318,71 @@ def measure_split(
 ) -> dict:
     """Cutoff T, optional scope end and aggregate counts, measured on whole-source relations."""
     create_split_views(connection, relation, config, label_relation)
+    if config["label"]["kind"] == "unit":
+        invalid_events = fetch_required_row(
+            connection.execute(
+                "SELECT count(*) FROM split_events WHERE account IS NULL"
+            )
+        )[0]
+        if invalid_events:
+            raise ValueError("split_unit_account_invalid")
+        partitions: dict[str, dict[str, int]] = {
+            name: {"records": 0, "accounts": 0, "positive_records": 0, "positive_accounts": 0}
+            for name in ("development", "holdout")
+        }
+        event_counts = connection.execute(
+            "SELECT m.side,count(*),count(DISTINCT e.account) "
+            "FROM split_events e JOIN split_membership m ON m.account=e.account "
+            "GROUP BY m.side"
+        ).fetchall()
+        for side, records, accounts in event_counts:
+            partitions[side].update({"records": records, "accounts": accounts})
+        positive_counts = connection.execute(
+            "SELECT m.side,count(*),count(DISTINCT p.account) "
+            "FROM split_positives p JOIN split_membership m ON m.account=p.account "
+            "GROUP BY m.side"
+        ).fetchall()
+        for side, records, accounts in positive_counts:
+            partitions[side].update({"positive_records": records, "positive_accounts": accounts})
+        nr = fetch_required_row(
+            connection.execute("SELECT count(DISTINCT account) FROM split_positives")
+        )[0]
+        if nr == 0:
+            raise ValueError("split_no_positive_label")
+        strata = connection.execute(
+            "SELECT stratum,count(*), "
+            "count(*) FILTER (WHERE side='development'), "
+            "count(*) FILTER (WHERE side='holdout') "
+            "FROM split_membership GROUP BY stratum ORDER BY stratum"
+        ).fetchall()
+        positive_by_stratum = {
+            row[0]: row[1]
+            for row in connection.execute(
+                "SELECT m.stratum,count(DISTINCT p.account) "
+                "FROM split_membership m JOIN split_positives p ON p.account=m.account "
+                "WHERE m.side='holdout' GROUP BY m.stratum"
+            ).fetchall()
+        }
+        minimum = config["minimum_positive_accounts"]
+        eligible = all(
+            positive_by_stratum.get(stratum, 0) >= minimum
+            for stratum in ("1", "2", "3")
+        )
+        return {
+            "N": sum(p["records"] for p in partitions.values()),
+            "N_r": nr,
+            "T": None,
+            "T_end": None,
+            "partitions": partitions,
+            "strata": [
+                {"stratum": stratum, "units": units, "development": development, "holdout": holdout}
+                for stratum, units, development, holdout in strata
+            ],
+            "minimum_positive_accounts": minimum,
+            "eligible": eligible,
+            "interpretation": "sufficient_sample" if eligible else "Conditional",
+            "rule_sha256": config_hash(config),
+        }
     invalid_events, invalid_positives = fetch_required_row(
         connection.execute(
             "SELECT (SELECT count(*) FROM split_events WHERE ts IS NULL OR source_order IS NULL),"
