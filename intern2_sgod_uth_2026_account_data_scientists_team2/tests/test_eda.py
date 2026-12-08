@@ -124,6 +124,18 @@ def test_percent_columns_must_match_their_numerator_and_denominator(run):
         eda.validate(run.results)
 
 
+def test_percent_columns_require_numerator_metadata(run):
+    columns = [
+        eda.column("missing", "Thiếu", denominator="total"),
+        eda.column("total", "Tổng"),
+        eda.column("rate", "Tỷ lệ", "number", "percent", denominator="total"),
+    ]
+    with run.measure("A1.1"):
+        run.emit("missing", "Thiếu", columns, [eda.row(missing=1, total=4, rate=25.0)])
+    with pytest.raises(eda.ResultValidationError, match="invalid_eda_result"):
+        eda.validate(run.results)
+
+
 def test_previous_results_are_archived_before_a_new_run(run, tmp_path):
     first = run.run_id
     second = eda.Run(

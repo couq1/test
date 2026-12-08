@@ -3,12 +3,12 @@
   "source_id": "cert_r4.2",
   "stage": "A",
   "run": {
-    "run_id": "cert_r4.2-A-20261205T164627Z-942472ded498",
+    "run_id": "cert_r4.2-A-20261208T033652Z-7df6d25d3e17",
     "mode": "full",
     "execution_status": "completed",
-    "started_at": "2026-12-05T16:46:27Z",
-    "finished_at": "2026-12-05T16:48:27Z",
-    "git_commit": "fa4c37df9cb2153118c0b169617c7f6da153d34e",
+    "started_at": "2026-12-08T03:36:52Z",
+    "finished_at": "2026-12-08T03:38:15Z",
+    "git_commit": "41cbd287c5cff87a0898c9867b74dc432e2e9a56",
     "git_dirty": true,
     "environment": {
       "python": "3.12.10",
@@ -155,14 +155,14 @@
   },
   "references": {
     "template": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/_template.md",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/_template.md",
       "sha256": "525d1ceaa6cd5d8febf202d1102b3451e80b96809dfafe641dfdac0bf0f48bf4",
       "size_bytes": 73865
     },
     "code": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/01_structure_quality.ipynb",
-      "sha256": "5e78ae45c4aaa0ab4fe9094f7057eb78d223840949b5c5af5e35f27f9acc83c4",
-      "size_bytes": 2364814
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/01_structure_quality.ipynb",
+      "sha256": "88d68e1b395e2e5d43df8d8d4b6a102fa2c3b997073b73bd19b615f452802d55",
+      "size_bytes": 2514102
     },
     "datasheet": {
       "path": "research/datasets/datasheets/cert_r4.2.md",
@@ -177,222 +177,222 @@
       "sha256": "d65e898e57e8850d03bdac55babc23624195659b6ddd133c3355314d2cd68cf1"
     },
     "code/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/__init__.py",
       "sha256": "74ae78c0dfba359994489e90415586b5f04ec90cf1c90c33cbfb6c4c15d071bf",
       "size_bytes": 63
     },
     "code/__main__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/__main__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/__main__.py",
       "sha256": "931ea39730e0c45b95a41b7a473638df2634f466f79f892585e658e02aeee64b",
       "size_bytes": 139
     },
     "code/cli.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/cli.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/cli.py",
       "sha256": "c7180ad785b46cb9e69452fd1a77cd0c5882e8ad51b9d0f5c997977c7b2a642d",
       "size_bytes": 2505
     },
     "code/dashboard/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/dashboard/__init__.py",
       "sha256": "491db6f06e320ef9e4615fd871bb050f5ae9ffbe6c20007b8ee6388014736a59",
       "size_bytes": 91
     },
     "code/dashboard/__main__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/__main__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/dashboard/__main__.py",
       "sha256": "e105cc0f5bb516c191d2898fe2e0f5db606b2aae90854151db43c6f422f6b8fa",
       "size_bytes": 1121
     },
     "code/dashboard/marts.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/marts.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/dashboard/marts.py",
       "sha256": "bb9e6db23f55397119cae10fb4e0ddf087db083998f0157a1c066a3ca4d73b1b",
       "size_bytes": 1960
     },
     "code/dashboard/render.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/render.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/dashboard/render.py",
       "sha256": "1d01a3e735a464f8cfbc0dc2faeb454fd70c5ed321d45f4ed15ecdd921ff61e4",
       "size_bytes": 710
     },
     "code/dashboard/views.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/dashboard/views.py",
-      "sha256": "26b6049f14daee9c1b5b55815c5ee0accf911b710cdd69c515d90eab16f02af5",
-      "size_bytes": 10379
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/dashboard/views.py",
+      "sha256": "32825ff88e121c72e991dfa275d314829fad6019565da7a3982a5bc2848ed1bd",
+      "size_bytes": 12487
     },
     "code/declaration.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/declaration.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/declaration.py",
       "sha256": "edcb79892afeba46d3cb11e8d6d5bd9b8cc64b29da99f03741e509ece5785e9f",
       "size_bytes": 553
     },
     "code/eda/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/eda/__init__.py",
       "sha256": "415226dc133d90c8bc89dbd5bdd4e92f3360567e7ad6aa0c98582f35d8d6106c",
       "size_bytes": 61
     },
     "code/eda/__main__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/__main__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/eda/__main__.py",
       "sha256": "c682d5850179937771358e0d6c548e439592f9c3a5233d02adf0daefdfae1b19",
       "size_bytes": 624
     },
     "code/eda/plots.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/plots.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/eda/plots.py",
       "sha256": "13fafa3a429b3592e00d001b8ce9cfaf86fff45a05183fb47a1f108ede280bd9",
       "size_bytes": 17946
     },
     "code/eda/results.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/results.py",
-      "sha256": "c98b897ce3c39a6e8d2e167fb3e4c0a352caaa50589704f597edeab27c688e39",
-      "size_bytes": 62074
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/eda/results.py",
+      "sha256": "c16439e3ceecc785ec609157cef7c9132158af52e9e33eba8fc0eb7d904b65d3",
+      "size_bytes": 62108
     },
     "code/eda/tables.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/eda/tables.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/eda/tables.py",
       "sha256": "06ec6795e7f07f2697cff25c26f4c086fb9c95ea48ee58567a35a7f4182c5f4f",
       "size_bytes": 8449
     },
     "code/infrastructure/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/infrastructure/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/infrastructure/__init__.py",
       "sha256": "625a426cfb7f318471e57882d60c44f512a0c429582e911ab325b4da23d8eaa1",
       "size_bytes": 62
     },
     "code/infrastructure/configuration.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/infrastructure/configuration.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/infrastructure/configuration.py",
       "sha256": "bf62365ecc42710b32f201b307bcf06137943bde06958d041aa0dfc2a681c6ac",
       "size_bytes": 886
     },
     "code/infrastructure/database.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/infrastructure/database.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/infrastructure/database.py",
       "sha256": "525b7ed9fd8354359197aad0d1c174a39d88d817e983d8c2dd921c9479584d81",
       "size_bytes": 1216
     },
     "code/ingestion/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/ingestion/__init__.py",
       "sha256": "5bd18d81c514ef059148aa2f8f2d0aa09e9e77a46b657df9f01e9d7e5845d1c9",
       "size_bytes": 63
     },
     "code/ingestion/contract_checks.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/contract_checks.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/ingestion/contract_checks.py",
       "sha256": "513958d9cbce31f626f02beb2b05c995d67301af904e486d548f4627a8dd1d81",
       "size_bytes": 4652
     },
     "code/ingestion/mapping.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/mapping.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/ingestion/mapping.py",
       "sha256": "ae04ea5b69bf83998696a2c4e51f9a8d9d32041097a74115df66be813ef0e871",
       "size_bytes": 15020
     },
     "code/ingestion/readers.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/readers.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/ingestion/readers.py",
       "sha256": "ee70fddb6ca0677bf1f5c210ba67c7021311a6f831bda3537c84f601511aa7e1",
       "size_bytes": 8714
     },
     "code/ingestion/specifications.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/specifications.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/ingestion/specifications.py",
       "sha256": "7543227a75f090eca9012d9db8f994e13406e6450abb977a6679855049028822",
       "size_bytes": 782
     },
     "code/ingestion/timestamps.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/timestamps.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/ingestion/timestamps.py",
       "sha256": "c21eaaed5a2ed074c9fa3d64e91dc91c2d966fd6d8001c22acfcfb023a5582b0",
       "size_bytes": 6166
     },
     "code/ingestion/validation.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/ingestion/validation.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/ingestion/validation.py",
       "sha256": "dc4a2efbb58adaed096d1333bcc9a3cb62845a00c9ebaff10a894ea5d51c9a65",
       "size_bytes": 1226
     },
     "code/jobs/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/jobs/__init__.py",
       "sha256": "80d621230ff72ec95a3fa82f3fbf02a43617db4a2d5fb1301e0b08ed9490c2c7",
       "size_bytes": 84
     },
     "code/jobs/batch_run.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/batch_run.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/jobs/batch_run.py",
       "sha256": "f5a53250655db941ee8d5a6af3180ad425c23efc195f5c41cdcdbd01e86c658f",
       "size_bytes": 18706
     },
     "code/jobs/batches.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/batches.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/jobs/batches.py",
       "sha256": "79e0a34a4dcae24da492d3ff029096b011d02d237cc5d2a464a1fa3edb6822b3",
       "size_bytes": 16143
     },
     "code/jobs/ingest.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/ingest.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/jobs/ingest.py",
       "sha256": "c39f635ec7e7d71fe8b3d98e8bfeee9fca2f5b981d9ccd1ac3188c019b742ea8",
       "size_bytes": 9940
     },
     "code/jobs/publish.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/publish.py",
-      "sha256": "0b389b1ba98b5ef0a21fda1d5d2098d2c04504612e0837df83896169fc6f928c",
-      "size_bytes": 20198
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/jobs/publish.py",
+      "sha256": "d15dad52f18c69ba5f153b7d48840892c69ca3b6c94fbc215240f7d6bd89df64",
+      "size_bytes": 20737
     },
     "code/jobs/snapshot_checks.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/jobs/snapshot_checks.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/jobs/snapshot_checks.py",
       "sha256": "6a8cf0dc043063c17b5f6e74eeddb64d9c5750aa1317834727f61166fbc8d434",
       "size_bytes": 5271
     },
     "code/research/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/research/__init__.py",
       "sha256": "a27e82718a007a198b52cf69a35f1d53ff9d5c76dee6907d6504bf310585323d",
       "size_bytes": 71
     },
     "code/research/__main__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/__main__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/research/__main__.py",
       "sha256": "ff373a293b32fd7507045882c477cb5f3ff11158e0a3f4c6230003653452e5d8",
       "size_bytes": 1576
     },
     "code/research/annotations.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/annotations.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/research/annotations.py",
       "sha256": "7566c4696a737d67fa864c2f0451fd6e14b890a02ac5f220a3534bfc49e96d9a",
       "size_bytes": 10347
     },
     "code/research/feature_validation.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/feature_validation.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/research/feature_validation.py",
       "sha256": "705670737a11a55334c072b66d118a65004d479edeeb278841f1a1fda85a7b0c",
       "size_bytes": 7567
     },
     "code/research/features.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/features.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/research/features.py",
       "sha256": "f8c5737c092171890d593a71a5e201c5da0ee33af6918209e981a180a0e9c6f7",
       "size_bytes": 9087
     },
     "code/research/intake_checks.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/intake_checks.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/research/intake_checks.py",
       "sha256": "cce0a0de4a6c9e7e7bdd6a4fc9f8d0fc73dc2735cd404c3dbda5901afd8767b3",
       "size_bytes": 7629
     },
     "code/research/preparation.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/preparation.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/research/preparation.py",
       "sha256": "d3eb09e6b5ce421795272b4b6fcdc090178d275a0f274b8911bf2034fc111438",
       "size_bytes": 12891
     },
     "code/research/specifications.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/specifications.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/research/specifications.py",
       "sha256": "7e64741e50e05d4274f399ff06f9dae8273d35867f1373937791da6811880ad0",
       "size_bytes": 4276
     },
     "code/research/splitting.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/research/splitting.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/research/splitting.py",
       "sha256": "39591104932c7e9762f9eedb70bf61e5793324c48984ede616d5d2433a4e03bb",
       "size_bytes": 17456
     },
     "code/storage/__init__.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/__init__.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/storage/__init__.py",
       "sha256": "d851fb113a7eca91286bdcf2ae6853ad20ba5d3bac8496e0d96a5fb2ba19fb5f",
       "size_bytes": 69
     },
     "code/storage/files.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/files.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/storage/files.py",
       "sha256": "ed449147ec10ae1b799a046798d8846eb22c0c30730a30deab56cc2ccad39044",
       "size_bytes": 2895
     },
     "code/storage/layout.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/layout.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/storage/layout.py",
       "sha256": "fe1841cbe5c19bd600698f68c4b8a6a664db6a4d50e1ebbafaacd42dc223f8ed",
       "size_bytes": 2261
     },
     "code/storage/provenance.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/provenance.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/storage/provenance.py",
       "sha256": "04d1ea1b13abc8a884c108475af1cd1902035f1f9d68e98ba8b3d05ae5a55c6b",
       "size_bytes": 6473
     },
     "code/storage/snapshots.py": {
-      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261205T164627Z-942472ded498/code/storage/snapshots.py",
+      "path": "reports/eda/cert_r4.2/runs/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/code/storage/snapshots.py",
       "sha256": "212af23ee3f4b7c321b9dad0e68d3ce48b5a093bcc42e8e327da791d9a4e55d1",
       "size_bytes": 11483
     }
@@ -2082,6 +2082,249 @@
             },
             {
               "resource_id": "ldap",
+              "column": "role",
+              "token": "TestEngineer",
+              "count": 322,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "SecurityGuard",
+              "count": 265,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "HumanResourceSpecialist",
+              "count": 229,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "Director",
+              "count": 216,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "MaterialsEngineer",
+              "count": 132,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "ChiefEngineer",
+              "count": 126,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "HardwareEngineer",
+              "count": 124,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "IndustrialEngineer",
+              "count": 117,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "AssemblySupervisor",
+              "count": 108,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "LabManager",
+              "count": 108,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "VicePresident",
+              "count": 108,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "FieldServiceEngineer",
+              "count": 90,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "PurchasingClerk",
+              "count": 86,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "Statistician",
+              "count": 83,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "Accountant",
+              "count": 54,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "Attorney",
+              "count": 54,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "HealthSafetyEngineer",
+              "count": 54,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "NursePractitioner",
+              "count": 54,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "Engineer",
+              "count": 46,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "ComputerTrainer",
+              "count": 36,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "ManagementTrainer",
+              "count": 36,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "InstructionalCoordinator",
+              "count": 28,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "FinancialAnalyst",
+              "count": 18,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "Nurse",
+              "count": 18,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "President",
+              "count": 18,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "TechnicalTrainer",
+              "count": 18,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "role",
+              "token": "AdministrativeStaff",
+              "count": 11,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
               "column": "business_unit",
               "token": "1",
               "count": 16743,
@@ -2289,6 +2532,78 @@
             },
             {
               "resource_id": "ldap",
+              "column": "department",
+              "token": "5 - Medical",
+              "count": 90,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "department",
+              "token": "4 - QualityControl",
+              "count": 85,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "department",
+              "token": "1 - Accounting",
+              "count": 72,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "department",
+              "token": "2 - Pricing",
+              "count": 72,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "department",
+              "token": "3 - FinancialPlanning",
+              "count": 72,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "department",
+              "token": "4 - Safety",
+              "count": 72,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "department",
+              "token": "1 - MarketAnalysis",
+              "count": 65,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "department",
+              "token": "2 - Payroll",
+              "count": 65,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
               "column": "team",
               "token": "(thiếu)",
               "count": 2194,
@@ -2423,6 +2738,222 @@
               "reason": null
             },
             {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "2 - RegionalFieldService",
+              "count": 488,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "5 - RegionalFieldService",
+              "count": 482,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "4 - SystemsEngineering",
+              "count": 376,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "6 - SystemsEngineering",
+              "count": 357,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "7 - TestAndEvalualtion",
+              "count": 353,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "5 - TestAndEvalualtion",
+              "count": 341,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "3 - ElectronicSecurity",
+              "count": 338,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "2 - Lab",
+              "count": 288,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "1 - BuildingSecurity",
+              "count": 283,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "5 - Lab",
+              "count": 283,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "2 - Software",
+              "count": 282,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "1 - MechanicalEngineering",
+              "count": 278,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "2 - ElectronicSecurity",
+              "count": 275,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "6 - Lab",
+              "count": 275,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "6 - Software",
+              "count": 271,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "1 - Lab",
+              "count": 266,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "3 - Software",
+              "count": 266,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "2 - ElectricalEngineering",
+              "count": 265,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "4 - Lab",
+              "count": 264,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "4 - Software",
+              "count": 262,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "5 - Software",
+              "count": 256,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "1 - Software",
+              "count": 246,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "3 - Lab",
+              "count": 246,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
+              "resource_id": "ldap",
+              "column": "team",
+              "token": "3 - MaterialsEngineering",
+              "count": 168,
+              "total": 16743,
+              "status": "pass",
+              "reason": null
+            },
+            {
               "resource_id": "insiders",
               "column": "dataset",
               "token": "5.2",
@@ -2506,7 +3037,7 @@
             {
               "resource_id": "insiders",
               "column": "scenario",
-              "token": "2",
+              "token": "1",
               "count": 66,
               "total": 191,
               "status": "pass",
@@ -2515,7 +3046,7 @@
             {
               "resource_id": "insiders",
               "column": "scenario",
-              "token": "1",
+              "token": "2",
               "count": 66,
               "total": 191,
               "status": "pass",
@@ -20943,7 +21474,7 @@
             {
               "rule_id": "insiders_start_le_end",
               "violation_count": 0,
-              "evaluated_count": 191,
+              "evaluated_count": 70,
               "status": "pass",
               "reason": null
             }
@@ -41056,7 +41587,7 @@
     "A8": {
       "title": "Đối chiếu với datasheet",
       "status": "deviation",
-      "reason": "Header trong datasheet là 'attachment_count'; header thực tế là 'attachments'.",
+      "reason": "Header email khác tài liệu.",
       "basis": [
         {
           "ref_id": "template",
@@ -41120,9 +41651,9 @@
             {
               "point": "Tên cột file email (attachments vs attachment_count)",
               "rule_id": "email_attachment_header",
-              "detail": "Header thực tế là 'attachments'",
+              "detail": "Lệch: thực tế=['id', 'date', 'user', 'pc', 'to', 'cc', 'bcc', 'from', 'size', 'attachments', 'content'] vs tài liệu=['id', 'date', 'user', 'pc', 'to', 'cc', 'bcc', 'from', 'size', 'attachment_count', 'content']",
               "status": "deviation",
-              "reason": "Header trong datasheet là 'attachment_count'; header thực tế là 'attachments'."
+              "reason": "Header email khác tài liệu."
             },
             {
               "point": "Số dòng từng file & khoảng thời gian thật",
@@ -41231,14 +41762,14 @@
             {
               "target_step": "B6 (mapping)",
               "input_item": "Tên cột email",
-              "value": "Dùng 'attachments' thay cho 'attachment_count' trong tài liệu",
+              "value": "Lệch: thực tế=['id', 'date', 'user', 'pc', 'to', 'cc', 'bcc', 'from', 'size', 'attachments', 'content'] vs tài liệu=['id', 'date', 'user', 'pc', 'to', 'cc', 'bcc', 'from', 'size', 'attachment_count', 'content']",
               "status": "pass",
               "reason": null
             },
             {
               "target_step": "B6 (mapping)",
               "input_item": "Khóa bản ghi",
-              "value": "'id' chỉ duy nhất trong từng file, có trùng giữa logon và device -> cần prefix resource khi hash/tạo event_id",
+              "value": "Số ID giao nhau Logon–Device: 0; các cặp khác chưa đo. Dùng namespace resource khi tạo event_id.",
               "status": "pass",
               "reason": null
             },
@@ -41259,7 +41790,7 @@
     {
       "artifact_id": "fig_A2_3_category_tokens",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A2.3_category_tokens.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/A2.3_category_tokens.png",
       "item_ids": [
         "A2.3"
       ],
@@ -41290,7 +41821,7 @@
     {
       "artifact_id": "fig_A2_6_email_size_hist",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A2.6_email_size_hist.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/A2.6_email_size_hist.png",
       "item_ids": [
         "A2.6"
       ],
@@ -41329,7 +41860,7 @@
     {
       "artifact_id": "fig_A3_6_account_volume",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A3.6_account_volume.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/A3.6_account_volume.png",
       "item_ids": [
         "A3.6"
       ],
@@ -41360,7 +41891,7 @@
     {
       "artifact_id": "fig_A4_1_missing_rates",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A4.1_missing_rates.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/A4.1_missing_rates.png",
       "item_ids": [
         "A4.1"
       ],
@@ -41391,7 +41922,7 @@
     {
       "artifact_id": "fig_A4_2_missing_patterns",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A4.2_missing_patterns.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/A4.2_missing_patterns.png",
       "item_ids": [
         "A4.2"
       ],
@@ -41422,7 +41953,7 @@
     {
       "artifact_id": "fig_A7_1_daily_volume",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A7.1_daily_volume.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/A7.1_daily_volume.png",
       "item_ids": [
         "A7.1"
       ],
@@ -41453,7 +41984,7 @@
     {
       "artifact_id": "fig_A7_3_weekly_missing_heatmap",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A7.3_weekly_missing_heatmap.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/A7.3_weekly_missing_heatmap.png",
       "item_ids": [
         "A7.3"
       ],
@@ -41484,7 +42015,7 @@
     {
       "artifact_id": "fig_A7_6_weekly_stability",
       "kind": "figure",
-      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261205T164627Z-942472ded498/A7.6_weekly_stability.png",
+      "path": "reports/eda/cert_r4.2/figures/cert_r4.2-A-20261208T033652Z-7df6d25d3e17/A7.6_weekly_stability.png",
       "item_ids": [
         "A7.6"
       ],
@@ -41613,11 +42144,11 @@
           "table_id": "datasheet_verification"
         }
       ],
-      "problem": "Header trong datasheet là 'attachment_count'; header thực tế là 'attachments'.",
+      "problem": "Header email khác tài liệu.",
       "count": null,
       "denominator": null,
       "unit": "record",
-      "reason": "Header trong datasheet là 'attachment_count'; header thực tế là 'attachments'."
+      "reason": "Header email khác tài liệu."
     }
   ]
 }

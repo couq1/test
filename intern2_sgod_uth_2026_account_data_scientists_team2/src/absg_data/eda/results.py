@@ -1359,7 +1359,8 @@ def _check_column(name: str, spec: dict, columns: dict) -> None:
     if not (denominator in columns if denominator else spec.get("denominator_reason")):
         raise ResultValidationError("invalid_eda_result")
     if spec["unit"] in ("percent", "fraction"):
-        if not (spec["numerator_key"] in columns and denominator in columns):
+        numerator = spec.get("numerator_key")
+        if not (numerator in columns and denominator in columns):
             raise ResultValidationError("invalid_eda_result")
 
 
